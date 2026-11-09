@@ -61,3 +61,40 @@ def test_letra_colada_ignora_linhas_vazias_e_marcacoes():
 
     # Validação
     assert linhas == ["Love me not", "Love me"]
+
+
+def _registro(faixa, artista, duracao=200):
+    return {"duration": duracao, "trackName": faixa, "artistName": artista, "syncedLyrics": "[00:01.00]a"}
+
+
+def test_reupload_com_o_artista_no_titulo_nao_vira_candidato():
+    # Cenário: um canal publicou a música de outra pessoa como "Artista - Música"
+    resultados = [_registro("Love Me Not", "Ravyn Lenae"), _registro("Ravyn Lenae - Love Me Not", "R&BHype")]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "love me not")
+
+    # Validação
+    assert [(c["artista"], c["musica"]) for c in candidatos] == [("Ravyn Lenae", "Love Me Not")]
+
+
+def test_titulo_que_comeca_com_o_artista_sem_separador_junta_com_a_musica():
+    # Cenário
+    resultados = [_registro("Love Me Not", "Ravyn Lenae"), _registro("ravyn lenae love me not", "Ravyn Lenae")]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "love me not")
+
+    # Validação
+    assert [c["musica"] for c in candidatos] == ["Love Me Not"]
+
+
+def test_sufixo_de_versao_no_titulo_continua_sendo_candidato():
+    # Cenário
+    resultados = [_registro("Yesterday - Remastered 2009", "The Beatles")]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "yesterday")
+
+    # Validação
+    assert [c["musica"] for c in candidatos] == ["Yesterday"]

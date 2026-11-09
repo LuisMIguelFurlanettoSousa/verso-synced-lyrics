@@ -15,6 +15,8 @@ VERSAO_ALTERADA = re.compile(
     r"\b(live|ao vivo|cover|karaoke|instrumental|remix|8d|slowed|reverb|sped up|nightcore|acoustic|acustico"
     r"|tutorial|reaction|lesson|mashup|piano|guitar|tribute|hour|loop)\b"
 )
+SUFIXO_DE_VERSAO = re.compile(r"\b(remaster\w*|version|versao|edit|mix|mono|stereo|deluxe|bonus|single|album|radio"
+                              r"|part|pt|\d{4})\b")
 
 
 def normalizar(texto):
@@ -81,6 +83,13 @@ def partes_do_titulo(titulo):
     return [normalizar(p) for p in _trechos_do_titulo(titulo)]
 
 
+def eh_reupload(titulo, artista):
+    """"Artista - Música" publicado por outro canal, em que o nome real está no segundo trecho."""
+    trechos = partes_do_titulo(titulo)
+    return (len(trechos) > 1 and trechos[0] != normalizar(artista)
+            and not SUFIXO_DE_VERSAO.search(" ".join(trechos[1:])))
+
+
 def titulo_limpo(titulo, artista):
     """O nome da música, sem o artista no começo nem participações, como filtrar_letras espera."""
     trechos = _trechos_do_titulo(titulo)
@@ -121,14 +130,23 @@ def candidatos_de(resultados, consulta, limite=6):
     for r in resultados:
         if not linhas_da_letra(r) or not r.get("duration") or r.get("instrumental"):
             continue
-        if versao_alterada(r.get("trackName"), consulta):
+        if versao_alterada(r.get("trackName"), consulta) or eh_reupload(r.get("trackName"), r["artistName"]):
             continue
         musica = titulo_limpo(r["trackName"], r["artistName"])
         chave = (normalizar(r["artistName"]), normalizar(musica))
         achados.setdefault(chave, {"artista": r["artistName"], "musica": musica, "duracao": r["duration"], "vezes": 0})
         achados[chave]["vezes"] += 1
+    _juntar_titulos_com_artista_no_nome(achados)
     melhores = sorted(achados.values(), key=lambda c: -c["vezes"])[:limite]
     return [{k: c[k] for k in ("artista", "musica", "duracao")} for c in melhores]
+
+
+def _juntar_titulos_com_artista_no_nome(achados):
+    """Une "banda musica" a "musica" do mesmo artista, se as duas existirem na busca."""
+    for artista, musica in list(achados):
+        resto = musica.removeprefix(f"{artista} ")
+        if resto != musica and (artista, resto) in achados:
+            achados[(artista, resto)]["vezes"] += achados.pop((artista, musica))["vezes"]
 
 
 def _consultar_lrclib(params):
