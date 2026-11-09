@@ -1,0 +1,55 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Tela em Astro, escolha do usuário para manter a página leve. Backend em Python, que reaproveita a análise de áudio da skill `musica-para-anki`. Tudo sobe com Docker em um comando. Hoje roda só na máquina do usuário; um site público fica para depois e a hospedagem não foi decidida.
+
+## Users
+
+Brasileiros estudando inglês com música. O primeiro usuário é o próprio autor, que escolhe uma música e a escuta umas 10 vezes seguidas acompanhando a tradução.
+
+## Product Purpose
+
+Tirar o trabalho de acompanhar a letra. Hoje a pessoa abre o letras.mus.br e vai scrollando a tradução enquanto a música toca, o que cansa e desvia a atenção. Aqui ela entrega o MP3 ou o nome da música e fica só ouvindo e lendo a frase daquele momento. Dá certo quando a pessoa ouve a música inteira várias vezes sem tocar na tela.
+
+## Positioning
+
+O tempo de cada palavra é medido na voz da própria gravação, em vez de confiar em marcações de terceiros, que vieram erradas nos testes. A tradução é feita lendo a música inteira antes de cada linha, então segue o sentido e não a palavra solta.
+
+## Operating Context
+
+Estudo individual e repetido no computador, com a mesma música em sequência. A pessoa olha para a tela de relance enquanto ouve, muitas vezes por longos períodos. Qualquer elemento além da frase compete com o que ela está tentando aprender.
+
+## Capabilities and Constraints
+
+- Entrada: arrastar um MP3 ou digitar o nome da música.
+- Reconhecimento pelo arquivo: lê as etiquetas e o nome do arquivo, mostra a música encontrada e espera a pessoa confirmar ou corrigir, porque a análise leva alguns minutos.
+- A letra vem do LRCLIB. O letras.mus.br bloqueia acesso automático e esse bloqueio não deve ser contornado.
+- Com só o nome da música, o áudio vem do YouTube, como na skill. Isso vale para o uso local; a origem do áudio num site público está em aberto.
+- Análise: voz isolada com Demucs, alinhamento forçado da letra sobre a voz e conferência com Whisper. Roda em CPU e só em inglês.
+- Tela de estudo: somente a frase do momento, com as letras preenchendo conforme são cantadas, e o áudio tocando.
+- Duas disposições à escolha: inglês em destaque com a tradução menor embaixo, ou tradução em cima com o inglês embaixo.
+- Tela em português, músicas em inglês, tradução para português.
+- Linha cujo tempo não foi confirmado no áudio não pode ganhar um tempo inventado.
+- Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
+
+## Brand Commitments
+
+Minimalista, amigável e confortável de usar por muito tempo, sem distrações. Esses termos vêm do usuário. Não há logo nem identidade existente.
+
+## Evidence on Hand
+
+Nenhum depoimento, métrica ou cliente. Não inventar. Músicas e letras têm direitos de terceiros, então exemplos públicos devem usar conteúdo autoral ou marcado como fictício.
+
+## Product Principles
+
+1. A frase é a tela. O que não ajuda a ler e ouvir aquela frase sai de cena.
+2. Pouco esforço para começar: arrastar ou digitar, confirmar, e pronto.
+3. Confirmar antes de fazer a pessoa esperar.
+4. Honestidade sobre o que foi ouvido: sem tempo inventado e sem fingir certeza.
