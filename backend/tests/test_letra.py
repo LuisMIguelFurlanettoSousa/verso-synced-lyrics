@@ -15,6 +15,18 @@ def test_candidatos_somem_duplicatas_e_versoes_alteradas():
     assert candidatos == [{"artista": "Ravyn Lenae", "musica": "Love Me Not", "duracao": 219}]
 
 
+def test_candidato_usa_o_titulo_limpo_que_o_preparo_consegue_achar():
+    # Cenário
+    base = {"duration": 219, "syncedLyrics": "[00:01.00]a", "artistName": "Ravyn Lenae"}
+    resultados = [{**base, "trackName": "Ravyn Lenae - Love Me Not"}, {**base, "trackName": "Love Me Not (feat. Rex)"}]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "love me not")
+
+    # Validação
+    assert candidatos == [{"artista": "Ravyn Lenae", "musica": "Love Me Not", "duracao": 219}]
+
+
 def test_candidatos_ignoram_registro_sem_letra():
     # Cenário
     resultados = [{"duration": 200, "trackName": "Sem Letra", "artistName": "Alguém", "syncedLyrics": None,

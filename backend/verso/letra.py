@@ -70,11 +70,23 @@ def versao_alterada(texto, musica):
     return any(achado not in permitidas for achado in VERSAO_ALTERADA.findall(normalizar(texto)))
 
 
-def partes_do_titulo(titulo):
+def _trechos_do_titulo(titulo):
     """Trechos de um título, separados por traço ou barra, sem parênteses nem participações."""
     limpo = re.sub(r"[(\[].*?[)\]]", " ", titulo or "")
     limpo = re.sub(r"\s(?:feat|ft)\.?\s.*", " ", limpo, flags=re.I)
-    return [normalizar(p) for p in re.split(r"\s+[-–—|•~]\s+|:\s|[\"“”]", limpo) if normalizar(p)]
+    return [p.strip() for p in re.split(r"\s+[-–—|•~]\s+|:\s|[\"“”]", limpo) if normalizar(p)]
+
+
+def partes_do_titulo(titulo):
+    return [normalizar(p) for p in _trechos_do_titulo(titulo)]
+
+
+def titulo_limpo(titulo, artista):
+    """O nome da música, sem o artista no começo nem participações, como filtrar_letras espera."""
+    trechos = _trechos_do_titulo(titulo)
+    if len(trechos) > 1 and normalizar(trechos[0]) == normalizar(artista):
+        trechos = trechos[1:]
+    return trechos[0] if trechos else titulo
 
 
 def artista_bate(nome, pedido):
@@ -111,8 +123,9 @@ def candidatos_de(resultados, consulta, limite=6):
             continue
         if versao_alterada(r.get("trackName"), consulta):
             continue
-        chave = (normalizar(r["artistName"]), normalizar(r["trackName"]))
-        achados.setdefault(chave, {"artista": r["artistName"], "musica": r["trackName"], "duracao": r["duration"], "vezes": 0})
+        musica = titulo_limpo(r["trackName"], r["artistName"])
+        chave = (normalizar(r["artistName"]), normalizar(musica))
+        achados.setdefault(chave, {"artista": r["artistName"], "musica": musica, "duracao": r["duration"], "vezes": 0})
         achados[chave]["vezes"] += 1
     melhores = sorted(achados.values(), key=lambda c: -c["vezes"])[:limite]
     return [{k: c[k] for k in ("artista", "musica", "duracao")} for c in melhores]
