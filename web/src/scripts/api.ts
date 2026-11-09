@@ -11,7 +11,7 @@ export type Identificacao = {
 
 export type Pedido = { artista: string; musica: string; envio: string | null; letra: string | null };
 
-export type Etapa = "letra" | "voz" | "palavras" | "traducao";
+export type Etapa = "fila" | "letra" | "voz" | "palavras" | "traducao";
 
 export type Musica = { id: string; artista: string; musica: string; duracao: number; linhas: Linha[] };
 

@@ -1,9 +1,11 @@
 """Traduz a letra pelo sentido da música, usando o Claude Code sem nenhuma ferramenta."""
 import json
+import re
 import subprocess
 
 from verso.letra import chave_repeticao, eh_vocalizacao
 
+SEM_LOGIN = re.compile(r"not logged in|/login|invalid api key|authentication|unauthorized", re.I)
 TENTATIVAS = 2
 TEMPO_LIMITE_S = 300
 ESQUEMA = json.dumps({"type": "object", "additionalProperties": False, "required": ["traducoes"],
@@ -21,6 +23,10 @@ class ErroTraducao(Exception):
     pass
 
 
+class ErroLogin(ErroTraducao):
+    """O CLI não tem token: tentar de novo não adianta até a pessoa configurar."""
+
+
 def _montar_prompt(linhas, unicas, artista, musica):
     numeradas = "\n".join(f"{i}. {l}" for i, l in enumerate(unicas, 1))
     letra = "\n".join(linhas)
@@ -34,7 +40,8 @@ def _pedir(prompt, quantas, executar):
     except (OSError, subprocess.TimeoutExpired) as erro:
         raise ErroTraducao(str(erro)) from erro
     if resultado.returncode:
-        raise ErroTraducao(resultado.stderr or resultado.stdout)
+        detalhe = f"{resultado.stdout}\n{resultado.stderr}"
+        raise (ErroLogin if SEM_LOGIN.search(detalhe) else ErroTraducao)(detalhe.strip())
     try:
         traducoes = json.loads(resultado.stdout)["structured_output"]["traducoes"]
     except (json.JSONDecodeError, KeyError, TypeError) as erro:
@@ -59,6 +66,8 @@ def traduzir(linhas, artista, musica, executar=subprocess.run):
         try:
             por_chave = dict(zip(unicas, _pedir(prompt, len(unicas), executar)))
             return ["" if eh_vocalizacao(l) else por_chave[chave_repeticao(l)] for l in linhas]
+        except ErroLogin:
+            raise
         except ErroTraducao as erro:
             ultimo_erro = erro
     raise ultimo_erro

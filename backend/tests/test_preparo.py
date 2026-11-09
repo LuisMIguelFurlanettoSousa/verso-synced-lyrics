@@ -7,7 +7,7 @@ import pytest
 
 from verso.alinhamento import palavras_de_exibicao
 from verso.preparo import ArquivoGrande, Preparos, Servicos, analisar_real
-from verso.traducao import ErroTraducao
+from verso.traducao import ErroLogin, ErroTraducao
 from verso.youtube import AudioNaoEncontrado
 
 
@@ -292,3 +292,32 @@ def test_analise_real_com_falha_levanta_erro(tmp_path):
     # Ação e Validação
     with pytest.raises(RuntimeError):
         analisar_real(tmp_path / "a.mp3", tmp_path, ["ola"], lambda e: None, comando=comando)
+
+
+class ParadoExecutor:
+    def submit(self, funcao, *args):
+        pass
+
+
+def test_musica_esperando_a_anterior_aparece_na_fila(tmp_path, servicos):
+    # Cenário: o único trabalhador está ocupado com outra música
+    preparos = Preparos(tmp_path, servicos, executor=ParadoExecutor())
+
+    # Ação
+    id_ = preparos.iniciar("A", "B")
+
+    # Validação
+    assert preparos.situacao(id_) == {"estado": "preparando", "etapa": "fila"}
+
+
+def test_falta_de_login_tem_codigo_proprio_e_preserva_a_analise(tmp_path, servicos):
+    # Cenário
+    servicos.traduzir = Mock(side_effect=ErroLogin("sem token"))
+    preparos = novo(tmp_path, servicos)
+
+    # Ação
+    id_ = preparos.iniciar("A", "B")
+
+    # Validação
+    assert preparos.situacao(id_) == {"estado": "erro", "erro": "TRADUCAO_LOGIN"}
+    assert (tmp_path / "musicas" / id_ / "analise.json").exists()

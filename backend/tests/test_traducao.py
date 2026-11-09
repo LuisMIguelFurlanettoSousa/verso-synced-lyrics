@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from verso.traducao import ErroTraducao, traduzir
+from verso.traducao import ErroLogin, ErroTraducao, traduzir
 
 
 def resposta(*traducoes):
@@ -100,3 +100,29 @@ def test_letra_so_de_vocalizacao_nao_chama_o_tradutor():
 
     # Validação
     assert saida == ["", ""]
+
+
+def test_falta_de_login_vira_um_erro_proprio():
+    # Cenário: o CLI responde com sucesso de processo, mas avisa que não há login
+    saida = json.dumps({"is_error": True, "result": "Not logged in · Please run /login"})
+
+    def executar(*a, **k):
+        return subprocess.CompletedProcess(a, 1, stdout=saida, stderr="")
+
+    # Ação e Validação
+    with pytest.raises(ErroLogin):
+        traduzir(["so uma linha"], "A", "B", executar=executar)
+
+
+def test_falta_de_login_nao_tenta_de_novo():
+    # Cenário
+    chamadas = []
+
+    def executar(*a, **k):
+        chamadas.append(a)
+        return subprocess.CompletedProcess(a, 1, stdout="", stderr="Invalid API key")
+
+    # Ação e Validação
+    with pytest.raises(ErroLogin):
+        traduzir(["so uma linha"], "A", "B", executar=executar)
+    assert len(chamadas) == 1

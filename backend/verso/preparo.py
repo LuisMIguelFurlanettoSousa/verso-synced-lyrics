@@ -17,7 +17,7 @@ from typing import Callable
 from verso.alinhamento import ALINHAMENTO_MINIMO, montar_linhas, palavras_dica, proporcao_alinhada
 from verso.letra import (filtrar_letras, letra_colada, letra_mais_proxima, linhas_da_letra, normalizar,
                          preferir_artista_exato, slug)
-from verso.traducao import ErroTraducao
+from verso.traducao import ErroLogin, ErroTraducao
 from verso.youtube import AudioNaoEncontrado
 
 ID_VALIDO = re.compile(r"^[a-z0-9-]{1,200}$")
@@ -131,7 +131,7 @@ class Preparos:
                 return id_
             if self.estados.get(id_, {}).get("estado") == "preparando":
                 return id_
-            self.estados[id_] = {"estado": "preparando", "etapa": "letra"}
+            self.estados[id_] = {"estado": "preparando", "etapa": "fila"}
         self.executor.submit(self._executar, id_, artista, musica, fonte_envio, letra)
         return id_
 
@@ -166,6 +166,9 @@ class Preparos:
             self._marcar(id_, {"estado": "erro", "erro": erro.codigo})
         except AudioNaoEncontrado:
             self._marcar(id_, {"estado": "erro", "erro": "AUDIO_NAO_ENCONTRADO"})
+        except ErroLogin:
+            log.warning("a tradução precisa do token do Claude no arquivo .env")
+            self._marcar(id_, {"estado": "erro", "erro": "TRADUCAO_LOGIN"})
         except ErroTraducao:
             log.exception("a tradução falhou")
             self._marcar(id_, {"estado": "erro", "erro": "TRADUCAO"})
