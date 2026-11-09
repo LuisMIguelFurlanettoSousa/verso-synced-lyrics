@@ -1,0 +1,51 @@
+from verso.letra import candidatos_de, letra_colada
+
+
+def test_candidatos_somem_duplicatas_e_versoes_alteradas():
+    # Cenário
+    base = {"duration": 219, "syncedLyrics": "[00:01.00]a"}
+    resultados = [{**base, "trackName": "Love Me Not", "artistName": "Ravyn Lenae"},
+                  {**base, "trackName": "love me not", "artistName": "RAVYN LENAE"},
+                  {**base, "trackName": "Love Me Not (Live)", "artistName": "Ravyn Lenae"}]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "love me not")
+
+    # Validação
+    assert candidatos == [{"artista": "Ravyn Lenae", "musica": "Love Me Not", "duracao": 219}]
+
+
+def test_candidatos_ignoram_registro_sem_letra():
+    # Cenário
+    resultados = [{"duration": 200, "trackName": "Sem Letra", "artistName": "Alguém", "syncedLyrics": None,
+                   "plainLyrics": None}]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "sem letra")
+
+    # Validação
+    assert candidatos == []
+
+
+def test_candidatos_respeitam_o_limite_e_priorizam_os_mais_repetidos():
+    # Cenário
+    def registro(faixa):
+        return {"duration": 200, "trackName": faixa, "artistName": "Banda", "syncedLyrics": "[00:01.00]a"}
+    resultados = [registro("Rara"), registro("Comum"), registro("Comum"), registro("Terceira")]
+
+    # Ação
+    candidatos = candidatos_de(resultados, "banda", limite=2)
+
+    # Validação
+    assert [c["musica"] for c in candidatos] == ["Comum", "Rara"]
+
+
+def test_letra_colada_ignora_linhas_vazias_e_marcacoes():
+    # Cenário
+    texto = "[Chorus]\nLove me not\n\n  Love me  \n"
+
+    # Ação
+    linhas = letra_colada(texto)
+
+    # Validação
+    assert linhas == ["Love me not", "Love me"]

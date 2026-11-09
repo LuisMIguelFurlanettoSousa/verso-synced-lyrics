@@ -1,0 +1,9 @@
+dados/
+.env
+web/dist/
+web/node_modules/
+web/.astro/
+.venv/
+__pycache__/
+.pytest_cache/
+.superpowers/
