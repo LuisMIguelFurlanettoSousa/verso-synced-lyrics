@@ -1,0 +1,5 @@
+torch==2.6.0
+torchaudio==2.6.0
+faster-whisper==1.2.1
+demucs==4.0.1
+soundfile
