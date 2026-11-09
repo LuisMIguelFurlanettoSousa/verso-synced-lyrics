@@ -1,0 +1,165 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { oQueMostrar, progressoPalavra, tempoAoNavegar } from "../src/scripts/sessao.ts";
+import type { Linha } from "../src/scripts/sessao.ts";
+
+function linha(ini: number, fim: number): Linha {
+  return { en: "a", pt: "b", ini, fim, sincronia: "palavras", palavras: [] };
+}
+
+test("mostra a frase como fantasma antes de ser cantada", () => {
+  // Cenário
+  const linhas = [linha(10, 12)];
+
+  // Ação
+  const antes = oQueMostrar(linhas, 9.5);
+
+  // Validação
+  assert.deepEqual(antes, { tipo: "frase", indice: 0 });
+});
+
+test("vão longo sem voz mostra a nota musical", () => {
+  // Cenário
+  const linhas = [linha(1, 2), linha(20, 22)];
+
+  // Ação
+  const meio = oQueMostrar(linhas, 10);
+
+  // Validação
+  assert.deepEqual(meio, { tipo: "musica" });
+});
+
+test("vão curto mantém a frase anterior na tela", () => {
+  // Cenário
+  const linhas = [linha(1, 2), linha(4, 6)];
+
+  // Ação
+  const meio = oQueMostrar(linhas, 3);
+
+  // Validação
+  assert.deepEqual(meio, { tipo: "frase", indice: 0 });
+});
+
+test("a próxima frase não entra enquanto a atual ainda está sendo cantada", () => {
+  // Cenário
+  const linhas = [linha(1, 5), linha(5.2, 7)];
+
+  // Ação
+  const quaseNoFim = oQueMostrar(linhas, 4.8);
+
+  // Validação
+  assert.deepEqual(quaseNoFim, { tipo: "frase", indice: 0 });
+});
+
+test("frases sobrepostas passam para a seguinte quando ela começa", () => {
+  // Cenário
+  const linhas = [linha(1, 6), linha(5, 8)];
+
+  // Ação
+  const sobreposta = oQueMostrar(linhas, 5.1);
+
+  // Validação
+  assert.deepEqual(sobreposta, { tipo: "frase", indice: 1 });
+});
+
+test("introdução longa mostra a nota musical", () => {
+  // Cenário
+  const linhas = [linha(16, 18)];
+
+  // Ação
+  const inicio = oQueMostrar(linhas, 0);
+
+  // Validação
+  assert.deepEqual(inicio, { tipo: "musica" });
+});
+
+test("introdução curta deixa a tela vazia", () => {
+  // Cenário
+  const linhas = [linha(2, 3)];
+
+  // Ação
+  const inicio = oQueMostrar(linhas, 0);
+
+  // Validação
+  assert.deepEqual(inicio, { tipo: "nada" });
+});
+
+test("depois da última frase mostra a nota musical", () => {
+  // Cenário
+  const linhas = [linha(1, 2)];
+
+  // Ação
+  const fim = oQueMostrar(linhas, 30);
+
+  // Validação
+  assert.deepEqual(fim, { tipo: "musica" });
+});
+
+test("música sem linhas não mostra nada", () => {
+  // Cenário e Ação
+  const resultado = oQueMostrar([], 3);
+
+  // Validação
+  assert.deepEqual(resultado, { tipo: "nada" });
+});
+
+test("voltar no meio da frase repete ela, e logo no início vai para a anterior", () => {
+  // Cenário
+  const linhas = [linha(1, 2), linha(5, 9)];
+
+  // Ação e Validação
+  assert.equal(tempoAoNavegar(linhas, 7, -1), 4.85);
+  assert.equal(tempoAoNavegar(linhas, 5.5, -1), 0.85);
+});
+
+test("voltar antes da primeira frase vai para o começo da música", () => {
+  // Cenário
+  const linhas = [linha(1, 2)];
+
+  // Ação e Validação
+  assert.equal(tempoAoNavegar(linhas, 0.5, -1), 0);
+});
+
+test("avançar leva ao início da próxima frase", () => {
+  // Cenário
+  const linhas = [linha(1, 2), linha(5, 9)];
+
+  // Ação e Validação
+  assert.equal(tempoAoNavegar(linhas, 1.5, 1), 4.85);
+});
+
+test("avançar na última frase fica onde está", () => {
+  // Cenário
+  const linhas = [linha(1, 2)];
+
+  // Ação e Validação
+  assert.equal(tempoAoNavegar(linhas, 1.5, 1), 1.5);
+});
+
+test("linha aproximada não tem progresso por palavra", () => {
+  // Cenário
+  const palavra = { texto: "oi", ini: null, fim: null };
+
+  // Ação e Validação
+  assert.equal(progressoPalavra(palavra, 5), 1);
+});
+
+test("progresso da palavra avança junto com o canto", () => {
+  // Cenário
+  const palavra = { texto: "oi", ini: 2, fim: 4 };
+
+  // Ação e Validação
+  assert.equal(progressoPalavra(palavra, 1), 0);
+  assert.equal(progressoPalavra(palavra, 3), 0.5);
+  assert.equal(progressoPalavra(palavra, 5), 1);
+});
+
+test("palavra de duração zero acende de uma vez", () => {
+  // Cenário
+  const palavra = { texto: "&", ini: 2, fim: 2 };
+
+  // Ação e Validação
+  assert.equal(progressoPalavra(palavra, 1.9), 0);
+  assert.equal(progressoPalavra(palavra, 2), 1);
+});
