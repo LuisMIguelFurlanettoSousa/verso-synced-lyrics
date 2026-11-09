@@ -36,7 +36,7 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Tela de estudo: somente a frase do momento, com as letras preenchendo conforme são cantadas, e o áudio tocando.
 - Duas disposições à escolha: inglês em destaque com a tradução menor embaixo, ou tradução em cima com o inglês embaixo.
 - Tela em português, músicas em inglês, tradução para português.
-- Linha cujo tempo não foi confirmado no áudio não pode ganhar um tempo inventado.
+- Linha cujo tempo não foi confirmado no áudio aparece no vão entre as vizinhas, sem preenchimento e sem cursor, porque não há medida por palavra.
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
 - Em aberto: as paletas de temas vêm do Monkeytype, que é GPL-3.0. Antes de publicar um site, decidir como atender à licença.
 
