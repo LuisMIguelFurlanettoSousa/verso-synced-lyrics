@@ -18,12 +18,13 @@ export const VAO_MUSICA_S = 4;
 const LIMIAR_REPETIR_S = 1.5;
 const RECUO_AO_SALTAR_S = 0.15;
 const TOLERANCIA_SALTO_S = 0.25;
+const IMPRECISAO_DO_AUDIO_S = 0.03;
 
 function inicioVisivel(linhas: Linha[], i: number): number {
   const fantasma = linhas[i].ini - FANTASMA_S;
   if (i === 0) return fantasma;
-  // A frase seguinte espera a atual terminar, mas não passa do próprio início.
-  return Math.min(linhas[i].ini, Math.max(fantasma, linhas[i - 1].fim));
+  // A frase seguinte espera a atual terminar, mas precisa estar na tela no ponto onde o salto para.
+  return Math.min(linhas[i].ini - RECUO_AO_SALTAR_S - IMPRECISAO_DO_AUDIO_S, Math.max(fantasma, linhas[i - 1].fim));
 }
 
 function ultimaAte(linhas: Linha[], t: number, inicio: (i: number) => number): number {

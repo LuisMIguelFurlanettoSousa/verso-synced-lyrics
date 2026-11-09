@@ -228,3 +228,17 @@ test("entre duas palavras o cursor espera no fim da anterior", () => {
   // Ação e Validação
   assert.deepEqual(posicaoCursor(palavras, 3.5), { palavra: 0, letra: 2 });
 });
+
+test("o salto com a música pausada sempre mostra a frase de destino, mesmo colada na anterior", () => {
+  // Cenário: só 0,05 s separam as frases, e o áudio cai alguns milissegundos antes do pedido
+  const linhas = [linha(1, 5), linha(5.05, 7), linha(7.02, 9)];
+
+  // Ação
+  const primeiroSalto = tempoAoNavegar(linhas, 2, 1) - 0.004;
+  const naTela = oQueMostrar(linhas, primeiroSalto);
+  const segundoSalto = tempoAoNavegar(linhas, primeiroSalto, 1) - 0.004;
+
+  // Validação
+  assert.deepEqual(naTela, { tipo: "frase", indice: 1 });
+  assert.deepEqual(oQueMostrar(linhas, segundoSalto), { tipo: "frase", indice: 2 });
+});
