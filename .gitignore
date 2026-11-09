@@ -7,3 +7,5 @@ web/.astro/
 __pycache__/
 .pytest_cache/
 .superpowers/
+.impeccable/review/
+.impeccable/questions/
