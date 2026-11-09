@@ -1,5 +1,6 @@
 import { buscar, ErroApi, identificar, iniciar, situacao, urlAudio } from "./api.ts";
 import type { Candidato, Etapa, Musica, Pedido } from "./api.ts";
+import { criarFluxos } from "./fluxo.ts";
 import { iniciarPaleta, paletaAberta } from "./paleta.ts";
 import { letrasAcesas, oQueMostrar, posicaoCursor, tempoAoNavegar } from "./sessao.ts";
 import type { Linha, Tela } from "./sessao.ts";
@@ -13,6 +14,7 @@ const MENSAGENS: Record<string, string> = {
   ALINHAMENTO_RUIM: "A letra não bateu com esse áudio. Pode ser outra versão da música.",
   ANALISE: "A análise do áudio falhou.",
   TRADUCAO: "A tradução falhou. A análise ficou salva, então tentar de novo é rápido.",
+  TRADUCAO_LOGIN: "Falta o token do Claude. Gere com claude setup-token, cole no arquivo .env e reinicie o Verso.",
   NAO_E_AUDIO: "Esse arquivo não parece ser uma música.",
   ARQUIVO_GRANDE: "Esse arquivo passa de 50 MB.",
   SERVIDOR: "Não consegui falar com o servidor. Confira se o Verso está rodando.",
@@ -20,6 +22,7 @@ const MENSAGENS: Record<string, string> = {
 
 const ORDEM_DAS_ETAPAS: Etapa[] = ["letra", "voz", "palavras", "traducao"];
 const TEXTO_DAS_ETAPAS: Record<Etapa, string> = {
+  fila: "esperando a música anterior terminar",
   letra: "procurando a letra",
   voz: "separando a voz da música",
   palavras: "encontrando cada palavra",
@@ -30,6 +33,7 @@ const INTERVALO_CONSULTA_MS = 1500;
 const FOCO_INICIO_MS = 4000;
 const FOCO_MOVIMENTO_MS = 2500;
 const CHAVE_ORDEM = "verso.ordem";
+const CHAVE_PEDIDO = "verso.pedido";
 
 function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -65,6 +69,7 @@ let selecionado = 0;
 let pedidoAtual: Pedido | null = null;
 let consultaAgendada: number | undefined;
 let arrastos = 0;
+const fluxos = criarFluxos();
 
 let linhas: Linha[] = [];
 let quadroAgendado = 0;
@@ -107,9 +112,29 @@ function mostrarEntrada(mensagem = ""): void {
   campoBusca.focus();
 }
 
+// O pedido fica na sessão da aba para "tentar de novo" continuar funcionando depois de recarregar.
+function guardarPedido(pedido: Pedido | null): void {
+  pedidoAtual = pedido;
+  try {
+    if (pedido) sessionStorage.setItem(CHAVE_PEDIDO, JSON.stringify(pedido));
+    else sessionStorage.removeItem(CHAVE_PEDIDO);
+  } catch {
+    // Sem armazenamento, o pedido vale até recarregar a página.
+  }
+}
+
+function lerPedidoGuardado(): Pedido | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(CHAVE_PEDIDO) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
 function recomecar(): void {
+  fluxos.cancelar();
   envio = null;
-  pedidoAtual = null;
+  guardarPedido(null);
   nomeSugerido = "";
   campoBusca.value = "";
   window.clearTimeout(consultaAgendada);
@@ -171,44 +196,51 @@ function mostrarEtapa(etapa: Etapa): void {
 }
 
 async function enviarArquivo(arquivo: File): Promise<void> {
+  const vale = fluxos.novo();
   lendo.textContent = "lendo o arquivo";
   ir("lendo");
   try {
     const resposta = await identificar(arquivo);
+    if (!vale()) return;
     envio = resposta.envio;
     nomeSugerido = resposta.musica ?? "";
     if (resposta.candidatos.length) mostrarCandidatos(resposta.candidatos);
     else if (resposta.musica) mostrarSemResultado();
     else mostrarEntrada("Não reconheci esse arquivo. Digite o nome da música.");
   } catch (erro) {
+    if (!vale()) return;
     envio = null;
     mostrarEntrada(MENSAGENS[codigoDo(erro)]);
   }
 }
 
 async function buscarPorNome(consulta: string): Promise<void> {
+  const vale = fluxos.novo();
   lendo.textContent = "procurando a música";
   ir("lendo");
   try {
     const achados = await buscar(consulta);
+    if (!vale()) return;
     nomeSugerido = consulta;
     if (achados.length) mostrarCandidatos(achados);
     else mostrarSemResultado();
   } catch (erro) {
-    mostrarEntrada(MENSAGENS[codigoDo(erro)]);
+    if (vale()) mostrarEntrada(MENSAGENS[codigoDo(erro)]);
   }
 }
 
 async function iniciarPreparo(pedido: Pedido): Promise<void> {
-  pedidoAtual = pedido;
+  const vale = fluxos.novo();
+  guardarPedido(pedido);
   mostrarEtapa("letra");
   ir("preparo");
   try {
     const { id } = await iniciar(pedido);
+    if (!vale()) return;
     history.replaceState(null, "", `#${id}`);
-    void acompanhar(id);
+    void acompanhar(id, vale);
   } catch (erro) {
-    mostrarErro(codigoDo(erro));
+    if (vale()) mostrarErro(codigoDo(erro));
   }
 }
 
@@ -217,22 +249,24 @@ function confirmar(): Promise<void> {
   return iniciarPreparo({ artista: nomeArtista, musica, envio, letra: null });
 }
 
-async function acompanhar(id: string): Promise<void> {
+async function acompanhar(id: string, vale: () => boolean): Promise<void> {
   window.clearTimeout(consultaAgendada);
   try {
     const atual = await situacao(id);
+    if (!vale()) return;
     if (atual.estado === "preparando") {
       if (estado !== "preparo") ir("preparo");
       mostrarEtapa(atual.etapa);
-      consultaAgendada = window.setTimeout(() => void acompanhar(id), INTERVALO_CONSULTA_MS);
+      consultaAgendada = window.setTimeout(() => void acompanhar(id, vale), INTERVALO_CONSULTA_MS);
     } else if (atual.estado === "erro") {
       mostrarErro(atual.erro);
     } else {
       mostrarPronta(atual.musica);
     }
   } catch (erro) {
+    if (!vale()) return;
     if (erro instanceof ErroApi && erro.status === 404) recomecar();
-    else consultaAgendada = window.setTimeout(() => void acompanhar(id), INTERVALO_CONSULTA_MS * 2);
+    else consultaAgendada = window.setTimeout(() => void acompanhar(id, vale), INTERVALO_CONSULTA_MS * 2);
   }
 }
 
@@ -542,4 +576,7 @@ ligarControles();
 ligarArrastar();
 atualizarChamada();
 campoBusca.focus();
-if (location.hash.length > 1) void acompanhar(decodeURIComponent(location.hash.slice(1)));
+if (location.hash.length > 1) {
+  pedidoAtual = lerPedidoGuardado();
+  void acompanhar(decodeURIComponent(location.hash.slice(1)), fluxos.novo());
+}
