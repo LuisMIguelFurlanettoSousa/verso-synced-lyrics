@@ -1,0 +1,13 @@
+.git
+.env
+.impeccable
+.superpowers
+.venv
+docs
+dados
+backend/tests
+web/.astro
+web/dist
+web/node_modules
+**/__pycache__
+**/.pytest_cache

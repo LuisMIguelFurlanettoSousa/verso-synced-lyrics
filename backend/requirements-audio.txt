@@ -2,4 +2,8 @@ torch==2.6.0
 torchaudio==2.6.0
 faster-whisper==1.2.1
 demucs==4.0.1
-soundfile
+soundfile==0.14.0
+numpy==2.5.4
+av==19.0.2
+ctranslate2==4.8.5
+huggingface-hub==2.4.0

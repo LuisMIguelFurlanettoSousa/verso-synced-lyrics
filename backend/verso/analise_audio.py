@@ -1,7 +1,6 @@
 """Analisa o áudio de uma música: isola a voz, transcreve e mede o tempo de cada palavra.
 
 Uso: python -m verso.analise_audio <áudio> <pasta de trabalho> <entrada.json> <saída.json>
-     python -m verso.analise_audio --baixar-modelos
 
 Entrada: {"linhas": [[palavras da linha], ...], "vocabulario": "..."}
 Saída: {"ouvidas": [{"p", "i", "f"}, ...], "precisos": [{"ini", "fim", "palavras": [[ini, fim] ou null]} ou null, ...]}
@@ -15,13 +14,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import torchaudio
-from demucs import pretrained, separate
+from demucs import separate
 from faster_whisper import WhisperModel
 
 from verso.alinhamento import agrupar_por_linha
+from verso.modelos import MODELO_VOZ, MODELO_WHISPER
 
-MODELO_WHISPER = "small.en"
-MODELO_VOZ = "htdemucs"
 ALINHADOR = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
 TAXA = ALINHADOR.sample_rate
 SEGUNDOS_POR_BLOCO = 20
@@ -101,11 +99,6 @@ def avisar(etapa):
 
 
 def main():
-    if sys.argv[1:] == ["--baixar-modelos"]:
-        carregar_whisper()
-        ALINHADOR.get_model()
-        pretrained.get_model(MODELO_VOZ)
-        return
     origem, pasta, entrada, saida = sys.argv[1:5]
     dados = json.loads(Path(entrada).read_text(encoding="utf-8"))
     avisar("voz")
