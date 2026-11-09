@@ -5,7 +5,7 @@
   --luz: #f5efdd;
   --luz-media: #aaa392;
   --luz-fantasma: #6f685c;
-  --piso: clamp(88px, 27dvh, 340px);
+  --piso: clamp(88px, 22dvh, 300px);
   --curva: cubic-bezier(0.16, 1, 0.3, 1);
   --borda-luz: 0.7em;
   --fonte: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", sans-serif;
@@ -40,16 +40,6 @@ body {
   line-height: 1.3;
   -webkit-font-smoothing: antialiased;
   transition: background-color 900ms var(--curva);
-}
-
-/* A luz da legenda respinga de leve no chão da sala. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(120% 70% at 50% 100%, rgb(245 239 221 / 0.04), transparent 62%);
-  pointer-events: none;
 }
 
 body[data-luz="acesa"] {
@@ -167,6 +157,12 @@ textarea {
   outline: 0;
   background: none;
   text-align: center;
+}
+
+/* Sem caixa: nos campos de texto, o cursor aceso é o sinal de foco. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: 0;
 }
 
 input::placeholder,
