@@ -9,22 +9,22 @@ Superfície: a página única do Verso (entrada, confirmação, preparo e sessã
 
 Público e tarefa: brasileiro estudando inglês, que escuta a mesma música cerca de 10 vezes. Sucesso é ouvir a música inteira várias vezes sem tocar na tela.
 
-Momento memorável: a sala acende quando a música pausa e escurece quando ela volta.
+Direção fixada pelo usuário em 2026-11-09: copiar o estilo e os temas do Monkeytype. Ela substitui a Sessão legendada. O nome continua Verso, sem logotipo nem marca do site de referência.
 
-Em aberto: nome definitivo, hospedagem do site futuro.
+Momento memorável: o cursor anda pela frase no ritmo em que ela é cantada, e tudo em volta some.
+
+Em aberto: nome definitivo, hospedagem do site futuro, licença dos temas (GPL-3.0) antes de publicar.
 
 ## Direction contract
 
-THESIS: A música é um filme com áudio original. A sala fica escura e a frase aparece onde o brasileiro já lê legenda, ganhando luz no tempo medido na voz. Recusa a tela de letras de streaming, com fundo colorido e letra rolando.
+THESIS: A música vira um teste de digitação em que quem digita é o cantor. Letras apagadas acendem uma a uma, e o cursor anda no tempo medido na voz. Recusa a tela de letras de streaming, com fundo colorido e letra rolando.
 
-OWN-WORLD: Sala quase preta e quente, #14110E, com uma lâmpada só, #F5EFDD, em intensidades diferentes, sem segunda cor. Sem cartões, molduras ou ícones decorativos. Atkinson Hyperlegible Next, porque distingue letras parecidas para quem lê inglês. Estado é luz: pausar e arrastar um arquivo acendem a sala.
+OWN-WORLD: Os 187 temas do Monkeytype, em variáveis bg, main, caret, sub, subAlt, text e error, com serika dark como padrão. Roboto Mono no texto e Lexend Deca na marca. Painéis subAlt com raio de 0,5rem, sem bordas e teclas como pequenos blocos da cor sub.
 
-STORY: A pessoa entrega a música no mesmo lugar onde depois vai ler. Confirma o título como um letreiro, vê a contagem de película avançar por etapas reais e entra na sessão. Acredita no sincronismo porque cada palavra acende quando é cantada.
+STORY: A pessoa arrasta o MP3 ou digita o nome, confirma numa lista, acompanha as etapas reais e entra na frase. Acredita no sincronismo porque cada letra acende quando é cantada.
 
-FIRST VIEWPORT: Sala escura inteira. No terço inferior, centralizado na linha de base da legenda, "Arraste o MP3 da música" em tamanho de legenda. Logo abaixo, menor, o campo "ou digite o nome da música", sem caixa, só com o cursor aceso. A janela toda aceita o arquivo. Nada acima da linha de base.
+FIRST VIEWPORT: Marca verso no alto à esquerda. Barra de configuração centralizada abaixo dela, com a ordem entre inglês e tradução. No centro, coluna de até 1000px com o painel "arraste aqui o MP3 da música" e, abaixo, o campo "ou digite o nome da música". No rodapé, atalhos centralizados e o nome do tema à direita.
 
-FORM: Sessão legendada, candidata 4 da lista ordenada, seed b695bfdf. Interação assinatura: a frase cresce para cima a partir da linha de base, como legenda, aparece como fantasma antes de ser cantada e cada palavra ganha luz no tempo medido. Preparo em contagem de película, um número por etapa real, sem porcentagem inventada. Mudança de frase é corte seco de legenda.
-
-RAISES: Uma lâmpada só, do Campo de dados. O teclado controla a sessão inteira, do Teletexto. Frase fantasma antes de ser cantada, do Álbum de figurinhas. Uma linha de base rege todas as telas, da Parede de caixas.
+FORM: Fixada pelo usuário, fora da lista ordenada, seed b695bfdf preservada para registro. Interação assinatura: letra por letra com cursor suave no tempo da voz, modo foco que apaga tudo em volta durante a reprodução, paleta de temas com busca e prévia ao vivo.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -53,6 +53,18 @@ export function progressoPalavra(palavra: Palavra, t: number): number {
   return (t - palavra.ini) / (palavra.fim - palavra.ini);
 }
 
+export function letrasAcesas(palavra: Palavra, t: number): number {
+  return Math.floor(progressoPalavra(palavra, t) * Array.from(palavra.texto).length);
+}
+
+export function posicaoCursor(palavras: Palavra[], t: number): { palavra: number; letra: number } {
+  let atual = 0;
+  palavras.forEach((palavra, i) => {
+    if (palavra.ini !== null && palavra.ini <= t) atual = i;
+  });
+  return { palavra: atual, letra: letrasAcesas(palavras[atual], t) };
+}
+
 export function tempoAoNavegar(linhas: Linha[], t: number, direcao: -1 | 1): number {
   // O salto para pouco antes da frase; sem esta folga, ela ainda contaria como a próxima.
   const atual = ultimaAte(linhas, t + TOLERANCIA_SALTO_S, (i) => linhas[i].ini);

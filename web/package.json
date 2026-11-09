@@ -8,7 +8,8 @@
     "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "@fontsource-variable/roboto-mono": "5.3.0",
+    "@fontsource/lexend-deca": "5.3.0",
     "astro": "7.4.8"
   }
 }

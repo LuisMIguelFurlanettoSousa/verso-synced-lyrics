@@ -38,10 +38,11 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Tela em português, músicas em inglês, tradução para português.
 - Linha cujo tempo não foi confirmado no áudio não pode ganhar um tempo inventado.
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
+- Em aberto: as paletas de temas vêm do Monkeytype, que é GPL-3.0. Antes de publicar um site, decidir como atender à licença.
 
 ## Brand Commitments
 
-Minimalista, amigável e confortável de usar por muito tempo, sem distrações. Esses termos vêm do usuário. Não há logo nem identidade existente.
+Minimalista, amigável e confortável de usar por muito tempo, sem distrações. Esses termos vêm do usuário. O estilo e os 187 temas seguem o Monkeytype, por pedido explícito do usuário. O produto continua com nome próprio, sem o nome nem o logotipo daquele site.
 
 ## Evidence on Hand
 

@@ -1,6 +1,7 @@
 ---
-import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
-import "../styles/sala.css";
+import "@fontsource-variable/roboto-mono/wght.css";
+import "@fontsource/lexend-deca/latin-400.css";
+import "../styles/estilo.css";
 ---
 
 <!doctype html>
@@ -8,92 +9,111 @@ import "../styles/sala.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14110e" />
+    <meta id="cor-tema" name="theme-color" content="#323437" />
     <meta name="description" content="Estude inglês ouvindo música, com a frase do momento e a tradução na tela." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Verso</title>
+    <script is:inline>
+      try {
+        const salvo = JSON.parse(localStorage.getItem("verso.tema"));
+        for (const [nome, valor] of Object.entries(salvo.vars)) document.documentElement.style.setProperty(nome, valor);
+      } catch {}
+    </script>
   </head>
   <body data-estado="entrada" data-ordem="ingles">
-    <h1 class="so-leitor">Verso</h1>
     <audio id="audio" preload="auto" loop></audio>
 
-    <div class="contagem" aria-hidden="true">
-      <svg viewBox="0 0 200 200" class="contagem-marcas">
-        <circle cx="100" cy="100" r="96"></circle>
-        <circle cx="100" cy="100" r="74"></circle>
-        <line x1="0" y1="100" x2="200" y2="100"></line>
-        <line x1="100" y1="0" x2="100" y2="200"></line>
-      </svg>
-      <div class="contagem-varredura"></div>
-      <span id="numero" class="contagem-numero">4</span>
-    </div>
+    <header class="topo">
+      <div class="marca">
+        <svg class="marca-icone" viewBox="0 0 40 28" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="37" height="25" rx="6"></rect>
+          <path d="M9 10h13M26 10h5M9 18h7"></path>
+          <path class="marca-cursor" d="M20.5 15v6"></path>
+        </svg>
+        <h1 class="marca-nome">verso</h1>
+      </div>
+      <div class="config" role="group" aria-label="Ordem das frases">
+        <button type="button" data-ordem-botao="ingles">inglês em cima</button>
+        <button type="button" data-ordem-botao="traducao">tradução em cima</button>
+      </div>
+    </header>
 
-    <main class="base">
-      <section data-tela="entrada" class="legenda">
+    <main class="palco">
+      <section data-tela="entrada" class="coluna">
         <input id="arquivo" class="so-leitor" type="file" accept="audio/*,.mp3" aria-label="Escolher o MP3 da música" />
-        <label id="chamada" for="arquivo" class="chamada chamada-acao">Arraste o MP3 da música</label>
-        <form id="form-busca" class="busca">
-          <input
-            id="busca"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            aria-label="Nome da música"
-            placeholder="ou digite o nome da música"
-          />
+        <label for="arquivo" class="soltar">
+          <svg class="icone-grande" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+          <span id="chamada">arraste aqui o MP3 da música</span>
+        </label>
+        <form id="form-busca" class="campo">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m20 20-4.8-4.8"></path></svg>
+          <input id="busca" type="text" autocomplete="off" spellcheck="false" aria-label="Nome da música" placeholder="ou digite o nome da música" />
         </form>
-        <p id="aviso" class="apoio" role="alert"></p>
+        <p id="aviso" class="aviso" role="alert"></p>
       </section>
 
-      <section data-tela="lendo" class="legenda" hidden>
-        <p id="lendo" class="chamada" role="status">Lendo o arquivo</p>
+      <section data-tela="lendo" class="coluna" hidden>
+        <p id="lendo" class="frase-tela" role="status">lendo o arquivo</p>
       </section>
 
-      <section data-tela="confirmar" class="legenda" hidden>
-        <ol id="candidatos" class="candidatos"></ol>
-        <p class="apoio">É essa? Enter para confirmar</p>
-        <div class="acoes"><button id="nao-e-essa" type="button">Não é essa</button></div>
+      <section data-tela="confirmar" class="coluna" hidden>
+        <p class="frase-tela">é essa?</p>
+        <ol id="candidatos" class="lista"></ol>
+        <div class="acoes"><button id="nao-e-essa" class="botao" type="button">não é essa</button></div>
       </section>
 
-      <section data-tela="sem_resultado" class="legenda" hidden>
-        <p class="chamada" role="alert">Não achei essa música.</p>
+      <section data-tela="sem_resultado" class="coluna" hidden>
+        <p class="frase-tela" role="alert">Não achei essa música.</p>
         <div class="acoes">
-          <button id="outro-nome" type="button">Tentar outro nome</button>
-          <button id="abrir-colar" type="button">Colar a letra</button>
+          <button id="outro-nome" class="botao" type="button">tentar outro nome</button>
+          <button id="abrir-colar" class="botao" type="button">colar a letra</button>
         </div>
       </section>
 
-      <section data-tela="colar" class="legenda" hidden>
+      <section data-tela="colar" class="coluna" hidden>
         <form id="form-colar" class="colar">
-          <textarea id="letra-colada" rows="7" required aria-label="Letra da música" placeholder="Cole a letra aqui, uma frase por linha"
-          ></textarea>
-          <input id="nome-colado" type="text" required autocomplete="off" aria-label="Nome da música" placeholder="Nome da música" />
-          <div class="acoes"><button type="submit">Usar esta letra</button></div>
+          <textarea id="letra-colada" rows="8" required aria-label="Letra da música" placeholder="cole a letra aqui, uma frase por linha"></textarea>
+          <div class="campo"><input id="nome-colado" type="text" required autocomplete="off" aria-label="Nome da música" placeholder="nome da música" /></div>
+          <div class="acoes"><button class="botao" type="submit">usar esta letra</button></div>
         </form>
       </section>
 
-      <section data-tela="preparo" class="legenda" hidden>
-        <p id="etapa" class="chamada" role="status">Procurando a letra</p>
-        <p class="apoio">Leva alguns minutos. Pode deixar esta aba aberta e fazer outra coisa.</p>
+      <section data-tela="preparo" class="coluna" hidden>
+        <ol id="etapas" class="config etapas">
+          <li data-etapa="letra">letra</li>
+          <li data-etapa="voz">voz</li>
+          <li data-etapa="palavras">palavras</li>
+          <li data-etapa="traducao">tradução</li>
+        </ol>
+        <p id="etapa" class="frase-tela" role="status">procurando a letra</p>
+        <div class="barra" aria-hidden="true"><div class="barra-luz"></div></div>
+        <p class="apoio">leva alguns minutos. pode deixar esta aba aberta e fazer outra coisa.</p>
       </section>
 
-      <section data-tela="pronta" class="legenda" hidden>
-        <h2 id="titulo" class="chamada" lang="en"></h2>
+      <section data-tela="pronta" class="coluna" hidden>
+        <h2 id="titulo" class="frase-tela frase-destaque" lang="en"></h2>
         <p id="artista" class="apoio"></p>
-        <div class="acoes"><button id="comecar" type="button">Espaço para começar</button></div>
+        <div class="acoes"><button id="comecar" class="botao" type="button">começar</button></div>
       </section>
 
-      <section data-tela="erro" class="legenda" hidden>
-        <p id="erro-mensagem" class="chamada" role="alert"></p>
+      <section data-tela="erro" class="coluna" hidden>
+        <p id="erro-mensagem" class="frase-tela frase-erro" role="alert"></p>
         <div class="acoes">
-          <button id="tentar" type="button">Tentar de novo</button>
-          <button id="voltar" type="button">Voltar</button>
+          <button id="tentar" class="botao" type="button">tentar de novo</button>
+          <button id="voltar" class="botao" type="button">voltar</button>
         </div>
       </section>
 
-      <section data-tela="sessao" class="legenda" hidden>
+      <section data-tela="sessao" class="coluna" hidden>
         <div id="frase" class="frase" hidden>
-          <p id="en" class="en" lang="en"></p>
+          <div class="en-area">
+            <div class="en-texto">
+              <div id="cursor" class="cursor"></div>
+              <div id="en" class="en" lang="en"></div>
+            </div>
+          </div>
           <p id="pt" class="pt"></p>
         </div>
         <svg id="nota" class="nota" viewBox="0 0 24 32" role="img" aria-label="Trecho só com música" hidden>
@@ -102,16 +122,43 @@ import "../styles/sala.css";
       </section>
     </main>
 
-    <nav id="dicas" class="dicas" aria-label="Controles">
-      <button data-acao="pausar" type="button">Espaço pausa</button>
-      <span class="dicas-grupo">
-        <button data-acao="voltar" type="button" aria-label="Frase anterior">←</button>
-        <button data-acao="avancar" type="button" aria-label="Próxima frase">→</button>
-        <span>muda de frase</span>
-      </span>
-      <button data-acao="ordem" type="button">T troca a ordem</button>
-      <button data-acao="sair" type="button">Esc sai</button>
-    </nav>
+    <footer class="rodape">
+      <div class="teclas">
+        <div class="grupo-teclas" data-dica="entrada"><span><kbd>enter</kbd> - buscar</span></div>
+        <div class="grupo-teclas" data-dica="confirmar">
+          <span><kbd>↑</kbd> <kbd>↓</kbd> - escolher</span><span><kbd>enter</kbd> - confirmar</span><span><kbd>esc</kbd> - voltar</span>
+        </div>
+        <div class="grupo-teclas" data-dica="pronta"><span><kbd>espaço</kbd> - começar</span></div>
+        <div id="dicas" class="grupo-teclas" data-dica="sessao">
+          <button type="button" data-acao="pausar"><kbd>espaço</kbd> - pausa</button>
+          <span>
+            <button type="button" data-acao="voltar" aria-label="Frase anterior"><kbd>←</kbd></button>
+            <button type="button" data-acao="avancar" aria-label="Próxima frase"><kbd>→</kbd></button>
+            - muda de frase
+          </span>
+          <button type="button" data-acao="ordem"><kbd>t</kbd> - troca a ordem</button>
+          <button type="button" data-acao="sair"><kbd>esc</kbd> - sai</button>
+        </div>
+      </div>
+      <div class="rodape-linha">
+        <span><kbd>ctrl</kbd> + <kbd>shift</kbd> + <kbd>p</kbd> - temas</span>
+        <button id="abrir-temas" class="botao-texto" type="button">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2.2-2 0-1.300-1-1.700-1-2.900 0-1 .8-1.600 1.800-1.600H17a4 4 0 0 0 4-4C21 6.400 17 3 12 3Z"></path>
+            <circle cx="7.500" cy="11" r="1"></circle><circle cx="11" cy="7.500" r="1"></circle><circle cx="15.500" cy="8.500" r="1"></circle>
+          </svg>
+          <span id="nome-tema">serika dark</span>
+        </button>
+      </div>
+    </footer>
+
+    <dialog id="paleta" class="paleta" aria-label="Temas">
+      <div class="paleta-busca">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m20 20-4.8-4.8"></path></svg>
+        <input id="busca-tema" type="text" autocomplete="off" spellcheck="false" placeholder="buscar tema..." aria-label="Buscar tema" />
+      </div>
+      <ul id="lista-temas" class="paleta-lista" role="listbox" aria-label="Temas"></ul>
+    </dialog>
 
     <script src="../scripts/app.ts"></script>
   </body>

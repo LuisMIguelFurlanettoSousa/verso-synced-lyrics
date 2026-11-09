@@ -1,9 +1,11 @@
 import { buscar, ErroApi, identificar, iniciar, situacao, urlAudio } from "./api.ts";
 import type { Candidato, Etapa, Musica, Pedido } from "./api.ts";
-import { oQueMostrar, progressoPalavra, tempoAoNavegar } from "./sessao.ts";
-import type { Linha, Palavra, Tela } from "./sessao.ts";
+import { iniciarPaleta, paletaAberta } from "./paleta.ts";
+import { letrasAcesas, oQueMostrar, posicaoCursor, tempoAoNavegar } from "./sessao.ts";
+import type { Linha, Tela } from "./sessao.ts";
 
 type Estado = "entrada" | "lendo" | "confirmar" | "sem_resultado" | "colar" | "preparo" | "pronta" | "sessao" | "erro";
+type Ordem = "ingles" | "traducao";
 
 const MENSAGENS: Record<string, string> = {
   SEM_LETRA: "Não achei a letra dessa música.",
@@ -16,16 +18,17 @@ const MENSAGENS: Record<string, string> = {
   SERVIDOR: "Não consegui falar com o servidor. Confira se o Verso está rodando.",
 };
 
-const ETAPAS: Record<Etapa, { numero: number; texto: string }> = {
-  letra: { numero: 4, texto: "Procurando a letra" },
-  voz: { numero: 3, texto: "Separando a voz da música" },
-  palavras: { numero: 2, texto: "Encontrando cada palavra" },
-  traducao: { numero: 1, texto: "Traduzindo pelo sentido da música" },
+const ORDEM_DAS_ETAPAS: Etapa[] = ["letra", "voz", "palavras", "traducao"];
+const TEXTO_DAS_ETAPAS: Record<Etapa, string> = {
+  letra: "procurando a letra",
+  voz: "separando a voz da música",
+  palavras: "encontrando cada palavra",
+  traducao: "traduzindo pelo sentido da música",
 };
 
 const INTERVALO_CONSULTA_MS = 1500;
-const DICAS_INICIO_MS = 4000;
-const DICAS_MOVIMENTO_MS = 2500;
+const FOCO_INICIO_MS = 4000;
+const FOCO_MOVIMENTO_MS = 2500;
 const CHAVE_ORDEM = "verso.ordem";
 
 function el<T extends HTMLElement>(id: string): T {
@@ -43,7 +46,6 @@ const listaCandidatos = el("candidatos");
 const abrirColar = el("abrir-colar");
 const letraColada = el<HTMLTextAreaElement>("letra-colada");
 const nomeColado = el<HTMLInputElement>("nome-colado");
-const numero = el("numero");
 const textoEtapa = el("etapa");
 const titulo = el("titulo");
 const artista = el("artista");
@@ -52,6 +54,7 @@ const tentar = el("tentar");
 const frase = el("frase");
 const textoIngles = el("en");
 const textoTraducao = el("pt");
+const cursor = el("cursor");
 const nota = el("nota");
 
 let estado: Estado = "entrada";
@@ -66,10 +69,12 @@ let arrastos = 0;
 let linhas: Linha[] = [];
 let quadroAgendado = 0;
 let telaAtual = "";
-let palavrasAtuais: Palavra[] = [];
-let spansAtuais: HTMLElement[] = [];
-let progressos: number[] = [];
-let temporizadorDicas: number | undefined;
+let linhaAtual: Linha | null = null;
+let letrasDaLinha: HTMLElement[][] = [];
+let acesasPorPalavra: number[] = [];
+let posicaoAnterior = "";
+let cursorSaltando = false;
+let temporizadorFoco: number | undefined;
 
 function ir(novo: Estado): void {
   estado = novo;
@@ -88,14 +93,11 @@ function aceitaArquivo(): boolean {
 }
 
 function atualizarChamada(arrastando = false): void {
-  if (arrastando) chamada.textContent = "Pode soltar";
-  else chamada.textContent = envio ? "Qual é o nome dessa música?" : "Arraste o MP3 da música";
+  if (arrastando) chamada.textContent = "pode soltar";
+  else chamada.textContent = envio ? "qual é o nome dessa música?" : "arraste aqui o MP3 da música";
   campoBusca.placeholder = envio ? "digite o nome da música" : "ou digite o nome da música";
-}
-
-function acenderSala(acesa: boolean): void {
-  if (acesa) corpo.dataset.luz = "acesa";
-  else delete corpo.dataset.luz;
+  if (arrastando) corpo.dataset.arrastando = "sim";
+  else delete corpo.dataset.arrastando;
 }
 
 function mostrarEntrada(mensagem = ""): void {
@@ -125,9 +127,11 @@ function desenharCandidatos(): void {
       botao.tabIndex = -1;
       botao.lang = "en";
       botao.setAttribute("aria-selected", String(i === selecionado));
-      const nome = document.createElement("small");
-      nome.textContent = candidato.artista;
-      botao.append(`${candidato.musica} `, nome);
+      const nome = document.createElement("span");
+      nome.textContent = candidato.musica;
+      const quem = document.createElement("span");
+      quem.textContent = candidato.artista;
+      botao.append(nome, quem);
       botao.addEventListener("click", () => {
         selecionado = i;
         void confirmar();
@@ -158,13 +162,16 @@ function mostrarErro(codigo: string): void {
 }
 
 function mostrarEtapa(etapa: Etapa): void {
-  const { numero: valor, texto } = ETAPAS[etapa];
-  numero.textContent = String(valor);
-  textoEtapa.textContent = texto;
+  textoEtapa.textContent = TEXTO_DAS_ETAPAS[etapa];
+  const atual = ORDEM_DAS_ETAPAS.indexOf(etapa);
+  for (const item of document.querySelectorAll<HTMLElement>("[data-etapa]")) {
+    const posicao = ORDEM_DAS_ETAPAS.indexOf(item.dataset.etapa as Etapa);
+    item.dataset.situacao = posicao < atual ? "feita" : posicao === atual ? "atual" : "falta";
+  }
 }
 
 async function enviarArquivo(arquivo: File): Promise<void> {
-  lendo.textContent = "Lendo o arquivo";
+  lendo.textContent = "lendo o arquivo";
   ir("lendo");
   try {
     const resposta = await identificar(arquivo);
@@ -180,7 +187,7 @@ async function enviarArquivo(arquivo: File): Promise<void> {
 }
 
 async function buscarPorNome(consulta: string): Promise<void> {
-  lendo.textContent = "Procurando a música";
+  lendo.textContent = "procurando a música";
   ir("lendo");
   try {
     const achados = await buscar(consulta);
@@ -240,16 +247,28 @@ function mostrarPronta(musica: Musica): void {
 }
 
 function montarFrase(linha: Linha): void {
-  palavrasAtuais = linha.palavras;
-  progressos = linha.palavras.map(() => -1);
-  spansAtuais = linha.palavras.map((palavra) => {
+  linhaAtual = linha;
+  acesasPorPalavra = linha.palavras.map(() => -1);
+  letrasDaLinha = [];
+  const palavras = linha.palavras.map((palavra) => {
     const span = document.createElement("span");
     span.className = "palavra";
-    span.textContent = palavra.texto;
+    const letras = Array.from(palavra.texto, (caractere) => {
+      const letra = document.createElement("span");
+      letra.className = "letra";
+      letra.textContent = caractere;
+      return letra;
+    });
+    span.append(...letras);
+    letrasDaLinha.push(letras);
     return span;
   });
-  textoIngles.replaceChildren(...spansAtuais.flatMap((span, i) => (i ? [" ", span] : [span])));
+  textoIngles.replaceChildren(...palavras.flatMap((span, i) => (i ? [" ", span] : [span])));
   textoTraducao.textContent = linha.pt;
+  cursor.hidden = linha.sincronia !== "palavras";
+  posicaoAnterior = "";
+  cursorSaltando = true;
+  cursor.classList.add("sem-animacao");
 }
 
 function desenharTela(tela: Tela): void {
@@ -261,56 +280,75 @@ function desenharTela(tela: Tela): void {
   if (tela.tipo === "frase") montarFrase(linhas[tela.indice]);
 }
 
-function pintarPalavras(t: number): void {
-  palavrasAtuais.forEach((palavra, i) => {
-    const valor = progressoPalavra(palavra, t);
-    if (valor !== progressos[i]) {
-      progressos[i] = valor;
-      spansAtuais[i].style.setProperty("--p", valor.toFixed(3));
-    }
+function pintarLetras(linha: Linha, t: number): void {
+  linha.palavras.forEach((palavra, i) => {
+    const acesas = letrasAcesas(palavra, t);
+    if (acesas === acesasPorPalavra[i]) return;
+    acesasPorPalavra[i] = acesas;
+    letrasDaLinha[i].forEach((letra, k) => letra.classList.toggle("acesa", k < acesas));
   });
+}
+
+function moverCursor(linha: Linha, t: number): void {
+  if (linha.sincronia !== "palavras") return;
+  const { palavra, letra } = posicaoCursor(linha.palavras, t);
+  const chave = `${palavra}:${letra}:${textoIngles.offsetWidth}`;
+  if (chave !== posicaoAnterior) {
+    posicaoAnterior = chave;
+    const letras = letrasDaLinha[palavra];
+    const alvo = letras[Math.min(letra, letras.length - 1)];
+    const x = alvo.offsetLeft + (letra >= letras.length ? alvo.offsetWidth : 0);
+    cursor.style.transform = `translate(${x}px, ${alvo.offsetTop}px)`;
+  }
+  if (cursorSaltando) {
+    // A primeira posição de cada frase é um salto; só depois o cursor desliza.
+    void cursor.offsetWidth;
+    cursor.classList.remove("sem-animacao");
+    cursorSaltando = false;
+  }
 }
 
 function quadro(): void {
   const t = audio.currentTime;
   const tela = oQueMostrar(linhas, t);
   desenharTela(tela);
-  if (tela.tipo === "frase") pintarPalavras(t);
+  if (tela.tipo === "frase" && linhaAtual) {
+    pintarLetras(linhaAtual, t);
+    moverCursor(linhaAtual, t);
+  }
   quadroAgendado = requestAnimationFrame(quadro);
 }
 
-function mostrarDicas(duracao: number): void {
-  corpo.dataset.dicas = "sim";
-  delete corpo.dataset.parado;
-  window.clearTimeout(temporizadorDicas);
-  temporizadorDicas = window.setTimeout(() => {
-    if (audio.paused) return;
-    delete corpo.dataset.dicas;
-    corpo.dataset.parado = "sim";
+function mostrarInterface(duracao: number): void {
+  delete corpo.dataset.foco;
+  window.clearTimeout(temporizadorFoco);
+  temporizadorFoco = window.setTimeout(() => {
+    if (!audio.paused) corpo.dataset.foco = "sim";
   }, duracao);
 }
 
 function comecarSessao(): void {
   telaAtual = "";
+  linhaAtual = null;
   document.title = "Verso";
   ir("sessao");
   (document.activeElement as HTMLElement | null)?.blur();
   void audio.play();
   cancelAnimationFrame(quadroAgendado);
   quadroAgendado = requestAnimationFrame(quadro);
-  mostrarDicas(DICAS_INICIO_MS);
+  mostrarInterface(FOCO_INICIO_MS);
 }
 
 function sairDaSessao(): void {
   cancelAnimationFrame(quadroAgendado);
-  window.clearTimeout(temporizadorDicas);
+  window.clearTimeout(temporizadorFoco);
   audio.pause();
   audio.removeAttribute("src");
   audio.load();
   linhas = [];
-  acenderSala(false);
-  delete corpo.dataset.dicas;
-  delete corpo.dataset.parado;
+  linhaAtual = null;
+  delete corpo.dataset.foco;
+  delete corpo.dataset.pausado;
   recomecar();
 }
 
@@ -323,22 +361,35 @@ function navegar(direcao: -1 | 1): void {
   audio.currentTime = tempoAoNavegar(linhas, audio.currentTime, direcao);
 }
 
-function trocarOrdem(): void {
-  const nova = corpo.dataset.ordem === "ingles" ? "traducao" : "ingles";
-  corpo.dataset.ordem = nova;
+function aplicarOrdem(ordem: Ordem): void {
+  corpo.dataset.ordem = ordem;
+  for (const botao of document.querySelectorAll<HTMLElement>("[data-ordem-botao]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.ordemBotao === ordem));
+  }
+  posicaoAnterior = "";
+}
+
+function escolherOrdem(ordem: Ordem): void {
+  aplicarOrdem(ordem);
   try {
-    localStorage.setItem(CHAVE_ORDEM, nova);
+    localStorage.setItem(CHAVE_ORDEM, ordem);
   } catch {
     // Sem armazenamento, a ordem vale só até fechar a página.
   }
 }
 
+function trocarOrdem(): void {
+  escolherOrdem(corpo.dataset.ordem === "ingles" ? "traducao" : "ingles");
+}
+
 function carregarOrdem(): void {
+  let salva: string | null = null;
   try {
-    if (localStorage.getItem(CHAVE_ORDEM) === "traducao") corpo.dataset.ordem = "traducao";
+    salva = localStorage.getItem(CHAVE_ORDEM);
   } catch {
     // Sem armazenamento, começa na ordem padrão.
   }
+  aplicarOrdem(salva === "traducao" ? "traducao" : "ingles");
 }
 
 function teclaDaSessao(evento: KeyboardEvent): void {
@@ -369,7 +420,7 @@ function teclaDaConfirmacao(evento: KeyboardEvent): void {
 }
 
 function aoTeclar(evento: KeyboardEvent): void {
-  if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  if (paletaAberta() || evento.ctrlKey || evento.metaKey || evento.altKey) return;
   if (estado === "sessao") return teclaDaSessao(evento);
   if (evento.key === "Escape" && estado !== "entrada") {
     evento.preventDefault();
@@ -401,21 +452,17 @@ function ligarArrastar(): void {
     arrastos += 1;
     if (estado !== "entrada") mostrarEntrada();
     atualizarChamada(true);
-    acenderSala(true);
   });
   addEventListener("dragover", (evento) => evento.preventDefault());
   addEventListener("dragleave", () => {
     arrastos = Math.max(0, arrastos - 1);
-    if (arrastos > 0) return;
-    atualizarChamada();
-    acenderSala(false);
+    if (arrastos === 0) atualizarChamada();
   });
   addEventListener("drop", (evento) => {
     evento.preventDefault();
     const arquivo = evento.dataTransfer?.files[0];
     const aceito = aceitaArquivo();
     arrastos = 0;
-    acenderSala(false);
     atualizarChamada();
     if (arquivo && aceito) void enviarArquivo(arquivo);
   });
@@ -461,26 +508,35 @@ function ligarControles(): void {
     botao.blur();
     acaoDaDica(botao.dataset.acao);
   });
+  for (const botao of document.querySelectorAll<HTMLElement>("[data-ordem-botao]")) {
+    botao.addEventListener("click", () => {
+      botao.blur();
+      escolherOrdem(botao.dataset.ordemBotao as Ordem);
+    });
+  }
   audio.addEventListener("pause", () => {
     if (estado !== "sessao") return;
-    acenderSala(true);
-    window.clearTimeout(temporizadorDicas);
-    corpo.dataset.dicas = "sim";
-    delete corpo.dataset.parado;
+    corpo.dataset.pausado = "sim";
+    window.clearTimeout(temporizadorFoco);
+    delete corpo.dataset.foco;
   });
   audio.addEventListener("play", () => {
     if (estado !== "sessao") return;
-    acenderSala(false);
-    mostrarDicas(DICAS_MOVIMENTO_MS);
+    delete corpo.dataset.pausado;
+    mostrarInterface(FOCO_MOVIMENTO_MS);
   });
   for (const tipo of ["pointermove", "pointerdown"]) {
     addEventListener(tipo, () => {
-      if (estado === "sessao") mostrarDicas(DICAS_MOVIMENTO_MS);
+      if (estado === "sessao" && !audio.paused) mostrarInterface(FOCO_MOVIMENTO_MS);
     });
   }
+  addEventListener("resize", () => {
+    posicaoAnterior = "";
+  });
   addEventListener("keydown", aoTeclar);
 }
 
+iniciarPaleta();
 carregarOrdem();
 ligarControles();
 ligarArrastar();

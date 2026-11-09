@@ -28,8 +28,13 @@ A primeira análise de cada música roda na CPU e leva alguns minutos. Depois el
 | ← → | Volta ou avança uma frase |
 | T | Troca a ordem entre inglês e tradução |
 | Esc | Sai da música |
+| Ctrl + Shift + P | Abre a lista de temas |
 
 Uma frase acesa sem preenchimento é uma linha que o Verso não conseguiu confirmar no áudio. O tempo dela é aproximado.
+
+## Temas
+
+O visual e os 187 temas vêm do [Monkeytype](https://github.com/monkeytypegame/monkeytype), que é GPL-3.0. As paletas estão em `web/public/temas.json`, extraídas do commit `08fe15bc83a1`.
 
 ## Como funciona
 

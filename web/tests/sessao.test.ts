@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { oQueMostrar, progressoPalavra, tempoAoNavegar } from "../src/scripts/sessao.ts";
+import { letrasAcesas, oQueMostrar, posicaoCursor, progressoPalavra, tempoAoNavegar } from "../src/scripts/sessao.ts";
 import type { Linha } from "../src/scripts/sessao.ts";
 
 function linha(ini: number, fim: number): Linha {
@@ -185,4 +185,46 @@ test("voltar logo depois de um salto vai para a frase anterior", () => {
 
   // Validação
   assert.equal(anterior, 0.85);
+});
+
+test("as letras acendem uma a uma durante a palavra", () => {
+  // Cenário
+  const palavra = { texto: "love", ini: 2, fim: 4 };
+
+  // Ação e Validação
+  assert.equal(letrasAcesas(palavra, 1), 0);
+  assert.equal(letrasAcesas(palavra, 3), 2);
+  assert.equal(letrasAcesas(palavra, 4), 4);
+});
+
+test("linha aproximada já vem com todas as letras acesas", () => {
+  // Cenário
+  const palavra = { texto: "love", ini: null, fim: null };
+
+  // Ação e Validação
+  assert.equal(letrasAcesas(palavra, 0), 4);
+});
+
+test("o cursor começa antes da primeira letra", () => {
+  // Cenário
+  const palavras = [{ texto: "oi", ini: 2, fim: 3 }, { texto: "tu", ini: 3, fim: 4 }];
+
+  // Ação e Validação
+  assert.deepEqual(posicaoCursor(palavras, 1), { palavra: 0, letra: 0 });
+});
+
+test("o cursor acompanha a letra que está sendo cantada", () => {
+  // Cenário
+  const palavras = [{ texto: "oi", ini: 2, fim: 3 }, { texto: "amor", ini: 4, fim: 6 }];
+
+  // Ação e Validação
+  assert.deepEqual(posicaoCursor(palavras, 5), { palavra: 1, letra: 2 });
+});
+
+test("entre duas palavras o cursor espera no fim da anterior", () => {
+  // Cenário
+  const palavras = [{ texto: "oi", ini: 2, fim: 3 }, { texto: "tu", ini: 4, fim: 5 }];
+
+  // Ação e Validação
+  assert.deepEqual(posicaoCursor(palavras, 3.5), { palavra: 0, letra: 2 });
 });
