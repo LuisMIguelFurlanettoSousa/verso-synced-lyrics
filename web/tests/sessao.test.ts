@@ -163,3 +163,26 @@ test("palavra de duração zero acende de uma vez", () => {
   assert.equal(progressoPalavra(palavra, 1.9), 0);
   assert.equal(progressoPalavra(palavra, 2), 1);
 });
+
+test("avançar de novo logo depois de um salto vai para a frase seguinte", () => {
+  // Cenário: o salto para um pouco antes da frase, e o áudio pode cair alguns milissegundos antes do pedido
+  const linhas = [linha(1, 2), linha(5, 9), linha(12, 14)];
+  const depoisDoSalto = tempoAoNavegar(linhas, 1.5, 1) - 0.004;
+
+  // Ação
+  const proximo = tempoAoNavegar(linhas, depoisDoSalto, 1);
+
+  // Validação
+  assert.equal(proximo, 11.85);
+});
+
+test("voltar logo depois de um salto vai para a frase anterior", () => {
+  // Cenário
+  const linhas = [linha(1, 2), linha(5, 9)];
+
+  // Ação
+  const anterior = tempoAoNavegar(linhas, 4.85, -1);
+
+  // Validação
+  assert.equal(anterior, 0.85);
+});

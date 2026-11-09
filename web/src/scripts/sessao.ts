@@ -17,6 +17,7 @@ export const VAO_MUSICA_S = 4;
 
 const LIMIAR_REPETIR_S = 1.5;
 const RECUO_AO_SALTAR_S = 0.15;
+const TOLERANCIA_SALTO_S = 0.25;
 
 function inicioVisivel(linhas: Linha[], i: number): number {
   const fantasma = linhas[i].ini - FANTASMA_S;
@@ -53,7 +54,8 @@ export function progressoPalavra(palavra: Palavra, t: number): number {
 }
 
 export function tempoAoNavegar(linhas: Linha[], t: number, direcao: -1 | 1): number {
-  const atual = ultimaAte(linhas, t, (i) => linhas[i].ini);
+  // O salto para pouco antes da frase; sem esta folga, ela ainda contaria como a próxima.
+  const atual = ultimaAte(linhas, t + TOLERANCIA_SALTO_S, (i) => linhas[i].ini);
   let alvo: number;
   if (direcao === 1) {
     alvo = atual + 1;
