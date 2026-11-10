@@ -237,3 +237,14 @@ def test_linha_montada_comeca_onde_o_canto_comeca():
     # Validação
     assert (linha["ini"], linha["fim"]) == (139.8, 141.0)
     assert linha["palavras"][0] == {"texto": "And", "ini": 139.8, "fim": 139.8}
+
+
+def test_linha_curta_com_pausa_de_verdade_continua_como_esta():
+    # Cenário: uma palavra e, 3,5 s depois, as outras duas
+    medido = preciso((10.0, 10.5), (14.0, 14.4), (14.5, 15.0))
+
+    # Ação
+    limpo = sem_palavras_soltas(medido)
+
+    # Validação
+    assert limpo == medido

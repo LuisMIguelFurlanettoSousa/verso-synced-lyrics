@@ -147,7 +147,7 @@ def sem_palavras_soltas(medido):
         trechos[-1].append(i)
         ultimo_fim = tempo[1]
     principal = max(trechos, key=len)
-    if len(trechos) == 1 or len(principal) < FRACAO_DO_TRECHO_PRINCIPAL * sum(map(len, trechos)):
+    if len(trechos) == 1 or len(principal) <= FRACAO_DO_TRECHO_PRINCIPAL * sum(map(len, trechos)):
         return medido
     return {"ini": tempos[principal[0]][0], "fim": tempos[principal[-1]][1],
             "palavras": [tempo if i in principal else None for i, tempo in enumerate(tempos)]}
