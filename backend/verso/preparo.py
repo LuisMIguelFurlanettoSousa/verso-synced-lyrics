@@ -25,6 +25,7 @@ ENVIO_VALIDO = re.compile(r"^[a-f0-9]{32}$")
 LIMITE_ENVIO = 50 * 1024 * 1024
 TAMANHO_BLOCO = 1024 * 1024
 TAMANHO_SLUG = 80
+FORMATO_MUSICA = 2
 
 log = logging.getLogger(__name__)
 
@@ -140,7 +141,8 @@ class Preparos:
             return None
         pronta = self.musicas / id_ / "musica.json"
         if pronta.exists():
-            return {"estado": "pronta", "musica": _ler_json(pronta)}
+            dados = _ler_json(pronta)
+            return {"estado": "pronta", "musica": dados if dados.get("formato") == FORMATO_MUSICA else self._remontar(id_, dados)}
         with self.trava:
             return self.estados.get(id_)
 
@@ -227,6 +229,19 @@ class Preparos:
             _gravar_json(arquivo_traducao, self.servicos.traduzir(linhas, artista, musica))
         traducoes = _ler_json(arquivo_traducao)
 
-        linhas_prontas = [{**linha, "pt": pt} for linha, pt in zip(montadas, traducoes)]
-        _gravar_json(pasta / "musica.json", {"id": id_, "artista": artista, "musica": musica, "duracao": duracao,
-                                             "linhas": linhas_prontas})
+        self._gravar_musica(id_, artista, musica, duracao, montadas, traducoes)
+
+    def _gravar_musica(self, id_, artista, musica, duracao, montadas, traducoes):
+        linhas = [{**linha, "pt": pt} for linha, pt in zip(montadas, traducoes)]
+        dados = {"id": id_, "formato": FORMATO_MUSICA, "artista": artista, "musica": musica, "duracao": duracao,
+                 "linhas": linhas}
+        _gravar_json(self.musicas / id_ / "musica.json", dados)
+        return dados
+
+    def _remontar(self, id_, antiga):
+        """Atualiza uma música gravada em formato antigo, sem refazer análise nem tradução."""
+        pasta = self.musicas / id_
+        analise = _ler_json(pasta / "analise.json")
+        montadas = montar_linhas(_ler_json(pasta / "letra.json"), analise["ouvidas"], analise["precisos"], antiga["duracao"])
+        return self._gravar_musica(id_, antiga["artista"], antiga["musica"], antiga["duracao"], montadas,
+                                   _ler_json(pasta / "traducao.json"))

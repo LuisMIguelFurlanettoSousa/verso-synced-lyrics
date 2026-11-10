@@ -304,7 +304,7 @@ O momento que define o produto: a frase aparece apagada e acende no ritmo em que
 - **Letras:** cada caractere é uma unidade própria e cada palavra fica inteira na mesma linha. Apagada em `sub`, acesa em `text`, com transição de `60ms linear`.
 - **Cursor:** barra vertical de `0.09em` por `1.2em` no papel `caret`, que desliza entre as letras em `90ms linear`. A primeira posição de cada frase é um salto sem animação. Com a música pausada, pisca em ciclos de `1s`.
 - **Linha secundária:** abaixo da principal, a `0.75rem` de distância, menor e em `text` a 72%. A tecla `t` troca as línguas: a de cima é sempre grande, preenche e tem cursor. Em português, o tempo é estimado pelo ritmo do inglês cantado.
-- **Linha sem medida por palavra:** aparece inteira acesa e sem cursor, porque não há tempo medido para animar.
+- **Linha sem confirmação no áudio:** preenche e tem cursor como as outras, com o tempo medido ou estimado. O cursor só some se a linha não tiver tempo nenhum.
 - **Trecho instrumental:** a frase dá lugar a uma nota musical em `sub`.
 
 ### Paleta de temas

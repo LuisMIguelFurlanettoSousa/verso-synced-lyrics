@@ -36,7 +36,7 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Tela de estudo: somente a frase do momento, com as letras preenchendo conforme são cantadas, e o áudio tocando.
 - Duas disposições à escolha: inglês grande com a tradução menor embaixo, ou tradução grande com o inglês menor embaixo. A linha de cima é sempre a que preenche e tem cursor. Na tradução, o tempo é estimado pelo ritmo do inglês cantado, em proporção de letras.
 - Tela em português, músicas em inglês, tradução para português.
-- Linha cujo tempo não foi confirmado no áudio aparece no vão entre as vizinhas, sem preenchimento e sem cursor, porque não há medida por palavra.
+- Toda linha preenche e tem cursor. Se o Whisper não confirmar a linha, vale o tempo medido pelo alinhamento forçado, ou uma divisão do vão entre as vizinhas quando não houver medida. Nesses casos o tempo pode ser menos preciso.
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
 - Tradução sem configuração, pelo serviço gratuito do Google Tradutor. Com um token do Claude, ela segue o sentido da música inteira.
 - Em aberto: o serviço gratuito do Google não é oficial. Um site público precisa de uma API de tradução contratada.
@@ -55,4 +55,4 @@ Nenhum depoimento, métrica ou cliente. Não inventar. Músicas e letras têm di
 1. A frase é a tela. O que não ajuda a ler e ouvir aquela frase sai de cena.
 2. Pouco esforço para começar: arrastar ou digitar, confirmar, e pronto.
 3. Confirmar antes de fazer a pessoa esperar.
-4. Honestidade sobre o que foi ouvido: sem tempo inventado e sem fingir certeza.
+4. A frase sempre acompanha a música. O que não foi confirmado no áudio fica marcado internamente como estimado.

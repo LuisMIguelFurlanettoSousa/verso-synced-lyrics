@@ -5,7 +5,7 @@ export type Linha = {
   pt: string;
   ini: number;
   fim: number;
-  sincronia: "palavras" | "aproximada";
+  sincronia: "palavras" | "estimada";
   palavras: Palavra[];
 };
 

@@ -74,8 +74,8 @@ def test_sem_tempos_todas_as_palavras_ficam_nulas():
     assert palavras == [{"texto": "ola", "ini": None, "fim": None}, {"texto": "mundo", "ini": None, "fim": None}]
 
 
-def test_linha_sem_confirmacao_fica_aproximada_no_vao_entre_vizinhas():
-    # Cenário: o Whisper só ouviu a primeira e a última linha
+def test_linha_sem_nenhuma_medida_reparte_o_tempo_do_vao_entre_as_palavras():
+    # Cenário: o Whisper só ouviu a primeira e a última linha, e o alinhador não mediu a do meio
     linhas = ["um dois", "tres quatro", "cinco seis"]
     ouvidas = ouvidas_de(("um", 1.0, 1.5), ("dois", 1.5, 2.0), ("cinco", 8.0, 8.5), ("seis", 8.5, 9.0))
     precisos = [preciso((1.0, 1.5), (1.5, 2.0)), None, preciso((8.0, 8.5), (8.5, 9.0))]
@@ -84,9 +84,8 @@ def test_linha_sem_confirmacao_fica_aproximada_no_vao_entre_vizinhas():
     saida = montar_linhas(linhas, ouvidas, precisos, 10.0)
 
     # Validação
-    assert [l["sincronia"] for l in saida] == ["palavras", "aproximada", "palavras"]
-    assert 2.0 <= saida[1]["ini"] < saida[1]["fim"] <= 8.0
-    assert saida[1]["palavras"][0]["ini"] is None
+    assert [l["sincronia"] for l in saida] == ["palavras", "estimada", "palavras"]
+    assert saida[1]["palavras"] == [{"texto": "tres", "ini": 2.0, "fim": 4.4}, {"texto": "quatro", "ini": 4.4, "fim": 8.0}]
 
 
 def test_refrao_repetido_aparece_nas_duas_vezes():
@@ -102,8 +101,8 @@ def test_refrao_repetido_aparece_nas_duas_vezes():
     assert [l["ini"] for l in saida] == [1.0, 5.0]
 
 
-def test_linha_aproximada_usa_o_tempo_medido_quando_cabe_entre_as_vizinhas():
-    # Cenário: o alinhador achou a linha do meio, mas o Whisper não a ouviu
+def test_linha_sem_confirmacao_usa_o_tempo_medido_de_cada_palavra():
+    # Cenário: o alinhador mediu a linha do meio, mas o Whisper não a ouviu
     linhas = ["um dois", "tres quatro", "cinco seis"]
     ouvidas = ouvidas_de(("um", 1.0, 1.5), ("dois", 1.5, 2.0), ("cinco", 8.0, 8.5), ("seis", 8.5, 9.0))
     precisos = [preciso((1.0, 1.5), (1.5, 2.0)), preciso((4.0, 4.5), (4.5, 5.0)), preciso((8.0, 8.5), (8.5, 9.0))]
@@ -112,7 +111,21 @@ def test_linha_aproximada_usa_o_tempo_medido_quando_cabe_entre_as_vizinhas():
     saida = montar_linhas(linhas, ouvidas, precisos, 10.0)
 
     # Validação
-    assert (saida[1]["ini"], saida[1]["fim"], saida[1]["sincronia"]) == (4.0, 5.0, "aproximada")
+    assert (saida[1]["ini"], saida[1]["fim"], saida[1]["sincronia"]) == (4.0, 5.0, "estimada")
+    assert saida[1]["palavras"] == [{"texto": "tres", "ini": 4.0, "fim": 4.5}, {"texto": "quatro", "ini": 4.5, "fim": 5.0}]
+
+
+def test_toda_linha_tem_tempo_em_todas_as_palavras():
+    # Cenário
+    linhas = ["um dois", "x y", "z w", "cinco seis"]
+    ouvidas = ouvidas_de(("um", 1.0, 1.5), ("dois", 1.5, 2.0), ("cinco", 8.0, 8.5), ("seis", 8.5, 9.0))
+    precisos = [preciso((1.0, 1.5), (1.5, 2.0)), None, None, preciso((8.0, 8.5), (8.5, 9.0))]
+
+    # Ação
+    saida = montar_linhas(linhas, ouvidas, precisos, 10.0)
+
+    # Validação
+    assert all(p["ini"] is not None and p["fim"] is not None for l in saida for p in l["palavras"])
 
 
 def test_varias_linhas_sem_confirmacao_dividem_o_vao_sem_sair_de_ordem():
@@ -143,8 +156,8 @@ def test_sem_nenhuma_confirmacao_o_vao_vai_ate_a_duracao_da_musica():
 
 def test_proporcao_conta_so_linhas_confirmadas_e_ignora_vocalizacao():
     # Cenário
-    linhas = [{"en": "walk away", "sincronia": "palavras"}, {"en": "come back", "sincronia": "aproximada"},
-              {"en": "Ooh, ooh", "sincronia": "aproximada"}]
+    linhas = [{"en": "walk away", "sincronia": "palavras"}, {"en": "come back", "sincronia": "estimada"},
+              {"en": "Ooh, ooh", "sincronia": "estimada"}]
 
     # Ação
     proporcao = proporcao_alinhada(linhas)
@@ -155,7 +168,7 @@ def test_proporcao_conta_so_linhas_confirmadas_e_ignora_vocalizacao():
 
 def test_letra_so_de_vocalizacao_tem_proporcao_zero():
     # Cenário
-    linhas = [{"en": "Ooh, ooh", "sincronia": "aproximada"}]
+    linhas = [{"en": "Ooh, ooh", "sincronia": "estimada"}]
 
     # Ação e Validação
     assert proporcao_alinhada(linhas) == 0.0

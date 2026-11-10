@@ -137,8 +137,20 @@ def _medidos_cabem(medidos, piso, teto):
     return True
 
 
+def palavras_distribuidas(linha, ini, fim):
+    """Sem nenhuma medida na voz, reparte o tempo da linha em proporção de letras."""
+    textos = linha.split()
+    total = sum(map(len, textos))
+    saida, feitas = [], 0
+    for texto in textos:
+        comeco = round(ini + feitas / total * (fim - ini), 3)
+        feitas += len(texto)
+        saida.append({"texto": texto, "ini": comeco, "fim": round(ini + feitas / total * (fim - ini), 3)})
+    return saida
+
+
 def _preencher_vaos(saida, medidos, duracao):
-    """Dá tempo às linhas sem confirmação, sem sair da ordem das linhas confirmadas."""
+    """Dá tempo às linhas sem confirmação: o medido na voz, se couber, ou uma fatia do vão entre as vizinhas."""
     i = 0
     while i < len(saida):
         if saida[i]["ini"] is not None:
@@ -149,15 +161,24 @@ def _preencher_vaos(saida, medidos, duracao):
             fim += 1
         piso = saida[i - 1]["fim"] if i else 0.0
         teto = saida[fim]["ini"] if fim < len(saida) else duracao
-        tempos = [(m["ini"], m["fim"]) for m in medidos[i:fim]] if _medidos_cabem(medidos[i:fim], piso, teto) else None
+        cabem = _medidos_cabem(medidos[i:fim], piso, teto)
         passo = (teto - piso) / (fim - i)
         for n, linha in enumerate(saida[i:fim]):
-            linha["ini"], linha["fim"] = tempos[n] if tempos else (piso + n * passo, piso + (n + 1) * passo)
+            if cabem:
+                medido = medidos[i + n]
+                linha["ini"], linha["fim"] = medido["ini"], medido["fim"]
+                linha["palavras"] = palavras_de_exibicao(linha["en"], medido["palavras"])
+            else:
+                linha["ini"], linha["fim"] = piso + n * passo, piso + (n + 1) * passo
+                linha["palavras"] = palavras_distribuidas(linha["en"], linha["ini"], linha["fim"])
         i = fim
 
 
 def montar_linhas(linhas, ouvidas, precisos, duracao):
-    """Linhas prontas para a tela. Só a confirmada pelo Whisper ganha tempo por palavra."""
+    """Linhas prontas para a tela, todas com tempo por palavra.
+
+    "palavras" foi confirmada pelo Whisper; "estimada" não foi, e o tempo pode ser menos preciso.
+    """
     alinhadas = aplicar_tempos_precisos(alinhar_linhas(linhas, ouvidas), precisos)
     saida = []
     for linha, alinhada, medido in zip(linhas, alinhadas, precisos):
@@ -165,8 +186,7 @@ def montar_linhas(linhas, ouvidas, precisos, duracao):
             saida.append({"en": linha, "ini": alinhada["ini"], "fim": alinhada["fim"], "sincronia": "palavras",
                           "palavras": palavras_de_exibicao(linha, medido["palavras"])})
         else:
-            saida.append({"en": linha, "ini": None, "fim": None, "sincronia": "aproximada",
-                          "palavras": palavras_de_exibicao(linha, None)})
+            saida.append({"en": linha, "ini": None, "fim": None, "sincronia": "estimada", "palavras": []})
     _preencher_vaos(saida, precisos, duracao)
     return saida
 

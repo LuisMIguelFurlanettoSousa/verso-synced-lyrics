@@ -314,7 +314,7 @@ function montarFrase(linha: Linha): void {
   textoPrincipal.lang = emPortugues ? "pt-BR" : "en";
   textoSecundario.textContent = emPortugues ? linha.en : linha.pt;
   textoSecundario.lang = emPortugues ? "en" : "pt-BR";
-  cursor.hidden = linha.sincronia !== "palavras";
+  cursor.hidden = palavrasAtuais.every((palavra) => palavra.ini === null);
   posicaoAnterior = "";
   cursorSaltando = true;
   cursor.classList.add("sem-animacao");
@@ -338,8 +338,8 @@ function pintarLetras(t: number): void {
   });
 }
 
-function moverCursor(linha: Linha, t: number): void {
-  if (linha.sincronia !== "palavras") return;
+function moverCursor(t: number): void {
+  if (cursor.hidden) return;
   const { palavra, letra } = posicaoCursor(palavrasAtuais, t);
   const chave = `${palavra}:${letra}:${textoPrincipal.offsetWidth}`;
   if (chave !== posicaoAnterior) {
@@ -363,7 +363,7 @@ function quadro(): void {
   desenharTela(tela);
   if (tela.tipo === "frase" && linhaAtual) {
     pintarLetras(t);
-    moverCursor(linhaAtual, t);
+    moverCursor(t);
   }
   quadroAgendado = requestAnimationFrame(quadro);
 }

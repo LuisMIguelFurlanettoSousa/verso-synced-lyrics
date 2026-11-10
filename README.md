@@ -30,7 +30,7 @@ Na barra de cima você escolhe quantas vezes a música toca: uma só, 3x, 5x, 10
 | Esc | Sai da música |
 | Ctrl + Shift + P | Abre a lista de temas |
 
-Uma frase acesa sem preenchimento é uma linha que o Verso não conseguiu confirmar no áudio. O tempo dela é aproximado.
+Toda frase preenche no tempo medido na voz. Em algumas, a conferência com o Whisper não confirma a medida, e o preenchimento dessas pode ficar menos preciso.
 
 Com a tradução em cima, o português vira a linha grande e preenche no ritmo do inglês cantado. Esse tempo é estimado, porque só o inglês é medido na voz.
 

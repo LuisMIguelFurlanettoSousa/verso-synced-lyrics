@@ -308,3 +308,33 @@ def test_musica_esperando_a_anterior_aparece_na_fila(tmp_path, servicos):
 
     # Validação
     assert preparos.situacao(id_) == {"estado": "preparando", "etapa": "fila"}
+
+
+def test_musica_salva_no_formato_antigo_ganha_tempo_por_palavra_sem_refazer_a_analise(tmp_path, servicos):
+    # Cenário: o arquivo foi gravado quando linha não confirmada ficava sem tempo por palavra
+    ouvidas = OUVIDAS + [{"p": "bom", "i": 3.0, "f": 3.5}, {"p": "dia", "i": 3.5, "f": 4.0}]
+    precisos = PRECISOS + [{"ini": 3.0, "fim": 4.0, "palavras": [[3.0, 3.5], [3.5, 4.0]]},
+                           {"ini": 5.0, "fim": 6.0, "palavras": [[5.0, 5.5], [5.5, 6.0]]}]
+    servicos.analisar = Mock(return_value=(ouvidas, precisos))
+    letra = "[00:01.00]ola mundo\n[00:03.00]bom dia\n[00:05.00]tres quatro"
+    servicos.buscar_letras = Mock(return_value=[{**LETRA, "syncedLyrics": letra}])
+    servicos.traduzir = Mock(return_value=["olá, mundo", "bom dia", "três quatro"])
+    preparos = novo(tmp_path, servicos)
+    id_ = preparos.iniciar("A", "B")
+    arquivo = tmp_path / "musicas" / id_ / "musica.json"
+    antigo = json.loads(arquivo.read_text(encoding="utf-8"))
+    del antigo["formato"]
+    antigo["linhas"][2].update(sincronia="aproximada", palavras=[{"texto": "tres", "ini": None, "fim": None},
+                                                                  {"texto": "quatro", "ini": None, "fim": None}])
+    arquivo.write_text(json.dumps(antigo), encoding="utf-8")
+
+    # Ação
+    situacao = preparos.situacao(id_)
+
+    # Validação
+    linha = situacao["musica"]["linhas"][2]
+    assert linha["sincronia"] == "estimada"
+    assert linha["palavras"][0] == {"texto": "tres", "ini": 5.0, "fim": 5.5}
+    assert linha["pt"] == "três quatro"
+    servicos.analisar.assert_called_once()
+    assert json.loads(arquivo.read_text(encoding="utf-8"))["formato"] == 2
