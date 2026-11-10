@@ -271,5 +271,9 @@ class Preparos:
         pasta = self.musicas / id_
         analise = _ler_json(pasta / "analise.json")
         montadas = montar_linhas(_ler_json(pasta / "letra.json"), analise["ouvidas"], analise["precisos"], antiga["duracao"])
-        return self._gravar_musica(id_, antiga["artista"], antiga["musica"], antiga["duracao"], montadas,
-                                   _ler_json(pasta / "traducao.json"))
+        instante = (pasta / "musica.json").stat().st_mtime
+        dados = self._gravar_musica(id_, antiga["artista"], antiga["musica"], antiga["duracao"], montadas,
+                                    _ler_json(pasta / "traducao.json"))
+        # Atualizar o formato não é tocar a música: a ordem das recentes não muda.
+        os.utime(pasta / "musica.json", (instante, instante))
+        return dados

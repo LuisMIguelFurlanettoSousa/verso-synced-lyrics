@@ -439,3 +439,20 @@ def test_recentes_junta_versoes_com_grafia_diferente(tmp_path, servicos):
 
     # Validação
     assert [m["id"] for m in recentes] == ["a-curvo"]
+
+
+def test_remontar_musica_antiga_nao_muda_a_ordem_das_recentes(tmp_path, servicos):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+    id_ = preparos.iniciar("A", "B")
+    caminho = preparos.musicas / id_ / "musica.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    del dados["formato"]
+    caminho.write_text(json.dumps(dados), encoding="utf-8")
+    os.utime(caminho, (100, 100))
+
+    # Ação
+    preparos.situacao(id_)
+
+    # Validação
+    assert caminho.stat().st_mtime == 100
