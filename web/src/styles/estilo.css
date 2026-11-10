@@ -674,6 +674,7 @@ body:has(.paleta[open]) .topo .config {
   .grupo-teclas button {
     display: inline-flex;
     align-items: center;
+    gap: 0.35em;
     min-width: 44px;
     min-height: 44px;
   }
