@@ -66,6 +66,41 @@ export function posicaoCursor(palavras: Palavra[], t: number): { palavra: number
   return { palavra: atual, letra: letrasAcesas(palavras[atual], t) };
 }
 
+function totalDeLetras(textos: string[]): number {
+  return textos.reduce((soma, texto) => soma + Array.from(texto).length, 0);
+}
+
+/** Momento em que o canto chega a esta quantidade de letras. No início de um trecho, pula as pausas. */
+function tempoDaLetra(palavras: Palavra[], letras: number, noInicio: boolean): number | null {
+  let acumuladas = 0;
+  for (const palavra of palavras) {
+    const tamanho = Array.from(palavra.texto).length;
+    if (noInicio ? letras < acumuladas + tamanho : letras <= acumuladas + tamanho) {
+      if (palavra.ini === null || palavra.fim === null) return null;
+      return palavra.ini + ((letras - acumuladas) / tamanho) * (palavra.fim - palavra.ini);
+    }
+    acumuladas += tamanho;
+  }
+  return palavras.at(-1)?.fim ?? null;
+}
+
+/**
+ * A tradução não tem tempo medido na voz. Cada palavra dela recebe o tempo do trecho
+ * equivalente do inglês, em proporção de letras, então segue o ritmo e as pausas do canto.
+ */
+export function palavrasDaTraducao(linha: Linha): Palavra[] {
+  const textos = linha.pt.split(/\s+/).filter(Boolean);
+  const letrasDaTraducao = totalDeLetras(textos);
+  const letrasDoIngles = totalDeLetras(linha.palavras.map((palavra) => palavra.texto));
+  let feitas = 0;
+  return textos.map((texto) => {
+    const ini = tempoDaLetra(linha.palavras, (feitas / letrasDaTraducao) * letrasDoIngles, true);
+    feitas += Array.from(texto).length;
+    const fim = tempoDaLetra(linha.palavras, (feitas / letrasDaTraducao) * letrasDoIngles, false);
+    return { texto, ini, fim };
+  });
+}
+
 export function tempoAoNavegar(linhas: Linha[], t: number, direcao: -1 | 1): number {
   // O salto para pouco antes da frase; sem esta folga, ela ainda contaria como a próxima.
   const atual = ultimaAte(linhas, t + TOLERANCIA_SALTO_S, (i) => linhas[i].ini);

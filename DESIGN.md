@@ -245,7 +245,7 @@ Página única em três faixas: topo e rodapé do tamanho do conteúdo, palco co
 
 O topo põe a marca à esquerda e a barra de configuração centralizada logo abaixo. O palco centraliza uma coluna de até `1000px`, com itens alinhados à esquerda e `1rem` entre blocos. O rodapé centraliza as teclas da tela atual e põe o nome do tema à direita.
 
-A frase começa sempre na mesma altura. O bloco em inglês reserva duas linhas (2.8 vezes o tamanho da frase) e a tradução reserva `2.8em`, ou `4.2em` até `640px` de largura. Trocar a ordem inverte os blocos e o alinhamento interno, e o inglês continua no mesmo lugar.
+A frase começa sempre na mesma altura. A linha principal reserva duas linhas (2.8 vezes o tamanho da frase) e a secundária reserva `2.8em`, ou `4.2em` até `640px` de largura. Trocar a ordem troca o conteúdo dos dois blocos, que ficam sempre no mesmo lugar.
 
 Com a música tocando, topo e rodapé vão a opacidade 0 e o ponteiro some, sem mexer no layout. O modo foco começa 4 s depois de iniciar a sessão e 2,5 s depois do último movimento do ponteiro. Pausar devolve tudo.
 
@@ -303,7 +303,7 @@ Pequenos blocos que dão ao rodapé a cara de teclado.
 O momento que define o produto: a frase aparece apagada e acende no ritmo em que é cantada.
 - **Letras:** cada caractere é uma unidade própria e cada palavra fica inteira na mesma linha. Apagada em `sub`, acesa em `text`, com transição de `60ms linear`.
 - **Cursor:** barra vertical de `0.09em` por `1.2em` no papel `caret`, que desliza entre as letras em `90ms linear`. A primeira posição de cada frase é um salto sem animação. Com a música pausada, pisca em ciclos de `1s`.
-- **Tradução:** abaixo do inglês por padrão, a `0.75rem` de distância, em `text` a 72%. A tecla `t` troca a ordem dos dois.
+- **Linha secundária:** abaixo da principal, a `0.75rem` de distância, menor e em `text` a 72%. A tecla `t` troca as línguas: a de cima é sempre grande, preenche e tem cursor. Em português, o tempo é estimado pelo ritmo do inglês cantado.
 - **Linha sem medida por palavra:** aparece inteira acesa e sem cursor, porque não há tempo medido para animar.
 - **Trecho instrumental:** a frase dá lugar a uma nota musical em `sub`.
 

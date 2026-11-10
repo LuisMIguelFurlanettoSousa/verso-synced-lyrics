@@ -4,8 +4,8 @@ import { criarFluxos } from "./fluxo.ts";
 import { iniciarPaleta, paletaAberta } from "./paleta.ts";
 import { deveRepetir, lerRepeticao, numeroDigitado, rotuloContador } from "./repeticao.ts";
 import type { Repeticao } from "./repeticao.ts";
-import { letrasAcesas, oQueMostrar, posicaoCursor, tempoAoNavegar } from "./sessao.ts";
-import type { Linha, Tela } from "./sessao.ts";
+import { letrasAcesas, oQueMostrar, palavrasDaTraducao, posicaoCursor, tempoAoNavegar } from "./sessao.ts";
+import type { Linha, Palavra, Tela } from "./sessao.ts";
 
 type Estado = "entrada" | "lendo" | "confirmar" | "sem_resultado" | "colar" | "preparo" | "pronta" | "sessao" | "erro";
 type Ordem = "ingles" | "traducao";
@@ -59,8 +59,8 @@ const artista = el("artista");
 const mensagemErro = el("erro-mensagem");
 const tentar = el("tentar");
 const frase = el("frase");
-const textoIngles = el("en");
-const textoTraducao = el("pt");
+const textoPrincipal = el("principal");
+const textoSecundario = el("secundaria");
 const cursor = el("cursor");
 const nota = el("nota");
 const dicaPausa = el("dica-pausa");
@@ -82,6 +82,7 @@ let linhas: Linha[] = [];
 let quadroAgendado = 0;
 let telaAtual = "";
 let linhaAtual: Linha | null = null;
+let palavrasAtuais: Palavra[] = [];
 let letrasDaLinha: HTMLElement[][] = [];
 let acesasPorPalavra: number[] = [];
 let posicaoAnterior = "";
@@ -291,10 +292,13 @@ function mostrarPronta(musica: Musica): void {
 }
 
 function montarFrase(linha: Linha): void {
+  // Vocalização não tem tradução; nesse caso o inglês continua sendo a linha principal.
+  const emPortugues = corpo.dataset.ordem === "traducao" && linha.pt !== "";
   linhaAtual = linha;
-  acesasPorPalavra = linha.palavras.map(() => -1);
+  palavrasAtuais = emPortugues ? palavrasDaTraducao(linha) : linha.palavras;
+  acesasPorPalavra = palavrasAtuais.map(() => -1);
   letrasDaLinha = [];
-  const palavras = linha.palavras.map((palavra) => {
+  const palavras = palavrasAtuais.map((palavra) => {
     const span = document.createElement("span");
     span.className = "palavra";
     const letras = Array.from(palavra.texto, (caractere) => {
@@ -307,8 +311,10 @@ function montarFrase(linha: Linha): void {
     letrasDaLinha.push(letras);
     return span;
   });
-  textoIngles.replaceChildren(...palavras.flatMap((span, i) => (i ? [" ", span] : [span])));
-  textoTraducao.textContent = linha.pt;
+  textoPrincipal.replaceChildren(...palavras.flatMap((span, i) => (i ? [" ", span] : [span])));
+  textoPrincipal.lang = emPortugues ? "pt-BR" : "en";
+  textoSecundario.textContent = emPortugues ? linha.en : linha.pt;
+  textoSecundario.lang = emPortugues ? "en" : "pt-BR";
   cursor.hidden = linha.sincronia !== "palavras";
   posicaoAnterior = "";
   cursorSaltando = true;
@@ -324,8 +330,8 @@ function desenharTela(tela: Tela): void {
   if (tela.tipo === "frase") montarFrase(linhas[tela.indice]);
 }
 
-function pintarLetras(linha: Linha, t: number): void {
-  linha.palavras.forEach((palavra, i) => {
+function pintarLetras(t: number): void {
+  palavrasAtuais.forEach((palavra, i) => {
     const acesas = letrasAcesas(palavra, t);
     if (acesas === acesasPorPalavra[i]) return;
     acesasPorPalavra[i] = acesas;
@@ -335,8 +341,8 @@ function pintarLetras(linha: Linha, t: number): void {
 
 function moverCursor(linha: Linha, t: number): void {
   if (linha.sincronia !== "palavras") return;
-  const { palavra, letra } = posicaoCursor(linha.palavras, t);
-  const chave = `${palavra}:${letra}:${textoIngles.offsetWidth}`;
+  const { palavra, letra } = posicaoCursor(palavrasAtuais, t);
+  const chave = `${palavra}:${letra}:${textoPrincipal.offsetWidth}`;
   if (chave !== posicaoAnterior) {
     posicaoAnterior = chave;
     const letras = letrasDaLinha[palavra];
@@ -357,7 +363,7 @@ function quadro(): void {
   const tela = oQueMostrar(linhas, t);
   desenharTela(tela);
   if (tela.tipo === "frase" && linhaAtual) {
-    pintarLetras(linhaAtual, t);
+    pintarLetras(t);
     moverCursor(linhaAtual, t);
   }
   quadroAgendado = requestAnimationFrame(quadro);
@@ -434,7 +440,8 @@ function aplicarOrdem(ordem: Ordem): void {
   for (const botao of document.querySelectorAll<HTMLElement>("[data-ordem-botao]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.ordemBotao === ordem));
   }
-  posicaoAnterior = "";
+  // Força montar a frase de novo, agora com a outra língua como principal.
+  telaAtual = "";
 }
 
 function escolherOrdem(ordem: Ordem): void {

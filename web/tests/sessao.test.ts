@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { letrasAcesas, oQueMostrar, posicaoCursor, progressoPalavra, tempoAoNavegar } from "../src/scripts/sessao.ts";
+import { letrasAcesas, oQueMostrar, palavrasDaTraducao, posicaoCursor, progressoPalavra, tempoAoNavegar } from "../src/scripts/sessao.ts";
 import type { Linha } from "../src/scripts/sessao.ts";
 
 function linha(ini: number, fim: number): Linha {
@@ -241,4 +241,63 @@ test("o salto com a música pausada sempre mostra a frase de destino, mesmo cola
   // Validação
   assert.deepEqual(naTela, { tipo: "frase", indice: 1 });
   assert.deepEqual(oQueMostrar(linhas, segundoSalto), { tipo: "frase", indice: 2 });
+});
+
+function linhaCantada(pt: string, palavras: Linha["palavras"]): Linha {
+  return { en: palavras.map((p) => p.texto).join(" "), pt, ini: 1, fim: 9, sincronia: "palavras", palavras };
+}
+
+test("a tradução acompanha o ritmo do canto e respeita a pausa entre as palavras", () => {
+  // Cenário: há um segundo de silêncio entre as duas palavras cantadas
+  const linha = linhaCantada("xy zw", [{ texto: "ab", ini: 1, fim: 2 }, { texto: "cd", ini: 3, fim: 4 }]);
+
+  // Ação
+  const palavras = palavrasDaTraducao(linha);
+
+  // Validação
+  assert.deepEqual(palavras, [{ texto: "xy", ini: 1, fim: 2 }, { texto: "zw", ini: 3, fim: 4 }]);
+});
+
+test("tradução mais longa que o inglês começa e termina junto com o canto", () => {
+  // Cenário
+  const linha = linhaCantada("xy zw uv", [{ texto: "abcd", ini: 1, fim: 5 }]);
+
+  // Ação
+  const palavras = palavrasDaTraducao(linha);
+
+  // Validação
+  assert.equal(palavras[0].ini, 1);
+  assert.equal(palavras[2].fim, 5);
+  assert.ok(palavras[0].fim! <= palavras[1].ini! && palavras[1].fim! <= palavras[2].ini!);
+});
+
+test("o cursor e as letras andam pelas palavras da tradução", () => {
+  // Cenário
+  const palavras = palavrasDaTraducao(linhaCantada("xy zw", [{ texto: "ab", ini: 1, fim: 2 }, { texto: "cd", ini: 3, fim: 4 }]));
+
+  // Ação
+  const cursor = posicaoCursor(palavras, 3.5);
+
+  // Validação
+  assert.deepEqual(cursor, { palavra: 1, letra: 1 });
+  assert.equal(letrasAcesas(palavras[0], 3.5), 2);
+});
+
+test("linha sem confirmação no áudio não ganha tempo na tradução", () => {
+  // Cenário
+  const linha = linhaCantada("xy zw", [{ texto: "ab", ini: null, fim: null }]);
+
+  // Ação
+  const palavras = palavrasDaTraducao(linha);
+
+  // Validação
+  assert.deepEqual(palavras, [{ texto: "xy", ini: null, fim: null }, { texto: "zw", ini: null, fim: null }]);
+});
+
+test("tradução vazia não gera palavras", () => {
+  // Cenário
+  const linha = linhaCantada("", [{ texto: "oh", ini: 1, fim: 2 }]);
+
+  // Ação e Validação
+  assert.deepEqual(palavrasDaTraducao(linha), []);
 });

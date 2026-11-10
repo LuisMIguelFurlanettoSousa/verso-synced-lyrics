@@ -34,6 +34,8 @@ Na barra de cima você escolhe quantas vezes a música toca: uma só, 3x, 5x, 10
 
 Uma frase acesa sem preenchimento é uma linha que o Verso não conseguiu confirmar no áudio. O tempo dela é aproximado.
 
+Com a tradução em cima, o português vira a linha grande e preenche no ritmo do inglês cantado. Esse tempo é estimado, porque só o inglês é medido na voz.
+
 ## Temas
 
 O visual e os 187 temas vêm do [Monkeytype](https://github.com/monkeytypegame/monkeytype), que é GPL-3.0. As paletas estão em `web/public/temas.json`, extraídas do commit `08fe15bc83a1`.

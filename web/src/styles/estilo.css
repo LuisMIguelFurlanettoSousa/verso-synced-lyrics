@@ -440,27 +440,19 @@ textarea::placeholder {
   width: 100%;
 }
 
-body[data-ordem="traducao"] .frase {
-  flex-direction: column-reverse;
-}
-
 /* Reserva duas linhas em cada bloco: a frase começa sempre na mesma altura. */
-.en-area {
+.principal-area {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-height: calc(var(--tam-frase) * 2.8);
 }
 
-body[data-ordem="traducao"] .en-area {
-  justify-content: flex-start;
-}
-
-.en-texto {
+.principal-texto {
   position: relative;
 }
 
-.en {
+.principal {
   font-size: var(--tam-frase);
   line-height: 1.4;
 }
@@ -510,19 +502,12 @@ body[data-pausado="sim"] .cursor {
   }
 }
 
-.pt {
+.secundaria {
   min-height: 2.8em;
   color: var(--text-color);
   font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
   line-height: 1.4;
   opacity: 0.72;
-}
-
-/* Na ordem invertida a tradução cresce para cima, e o inglês não muda de altura. */
-body[data-ordem="traducao"] .pt {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
 }
 
 .nota {
@@ -694,7 +679,7 @@ body:has(.paleta[open]) .configs {
     gap: 0.1rem;
   }
 
-  .pt {
+  .secundaria {
     min-height: 4.2em;
   }
 }

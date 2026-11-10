@@ -34,7 +34,7 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Com só o nome da música, o áudio vem do YouTube, como na skill. Isso vale para o uso local; a origem do áudio num site público está em aberto.
 - Análise: voz isolada com Demucs, alinhamento forçado da letra sobre a voz e conferência com Whisper. Roda em CPU e só em inglês.
 - Tela de estudo: somente a frase do momento, com as letras preenchendo conforme são cantadas, e o áudio tocando.
-- Duas disposições à escolha: inglês em destaque com a tradução menor embaixo, ou tradução em cima com o inglês embaixo.
+- Duas disposições à escolha: inglês grande com a tradução menor embaixo, ou tradução grande com o inglês menor embaixo. A linha de cima é sempre a que preenche e tem cursor. Na tradução, o tempo é estimado pelo ritmo do inglês cantado, em proporção de letras.
 - Tela em português, músicas em inglês, tradução para português.
 - Linha cujo tempo não foi confirmado no áudio aparece no vão entre as vizinhas, sem preenchimento e sem cursor, porque não há medida por palavra.
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
