@@ -111,7 +111,10 @@ import "../styles/estilo.css";
         <h2 id="titulo" class="frase-tela frase-destaque" lang="en"></h2>
         <p id="artista" class="apoio"></p>
         <p id="resumo" class="apoio"></p>
-        <div class="acoes"><button id="comecar" class="botao" type="button">começar</button></div>
+        <div class="acoes">
+          <button id="comecar" class="botao" type="button">começar</button>
+          <button id="voltar-pronta" class="botao" type="button">voltar</button>
+        </div>
       </section>
 
       <section data-tela="erro" class="coluna" hidden>
@@ -150,7 +153,7 @@ import "../styles/estilo.css";
           <span><kbd>enter</kbd> - confirmar</span>
           <span><kbd>esc</kbd> - voltar</span>
         </div>
-        <div class="grupo-teclas" data-dica="pronta"><span><kbd>espaço</kbd> - começar</span></div>
+        <div class="grupo-teclas" data-dica="pronta"><span><kbd>espaço</kbd> - começar</span><span><kbd>esc</kbd> - voltar</span></div>
         <div id="dicas" class="grupo-teclas" data-dica="sessao">
           <button type="button" data-acao="pausar"><kbd>espaço</kbd> - <span id="dica-pausa">pausa</span></button>
           <span>

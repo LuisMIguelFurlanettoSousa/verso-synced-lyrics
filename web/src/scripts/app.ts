@@ -578,7 +578,8 @@ function aoTeclar(evento: KeyboardEvent): void {
     return;
   }
   if (estado === "confirmar") return teclaDaConfirmacao(evento);
-  if (estado === "pronta" && (evento.key === " " || evento.key === "Enter")) {
+  // Com o foco num botão, a tecla aciona aquele botão, e "voltar" não pode virar "começar".
+  if (estado === "pronta" && (evento.key === " " || evento.key === "Enter") && !(evento.target as Element).closest("button")) {
     evento.preventDefault();
     comecarSessao();
   }
@@ -652,6 +653,7 @@ function ligarControles(): void {
     if (pedidoAtual) void iniciarPreparo(pedidoAtual);
   });
   el("voltar").addEventListener("click", recomecar);
+  el("voltar-pronta").addEventListener("click", recomecar);
   el("dicas").addEventListener("click", (evento) => {
     const botao = (evento.target as Element).closest<HTMLButtonElement>("button");
     if (!botao) return;
