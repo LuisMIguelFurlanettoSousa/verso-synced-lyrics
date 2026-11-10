@@ -27,7 +27,7 @@ const TEXTO_DAS_ETAPAS: Record<Etapa, string> = {
   letra: "procurando a letra",
   voz: "separando a voz da música",
   palavras: "encontrando cada palavra",
-  traducao: "traduzindo pelo sentido da música",
+  traducao: "traduzindo a letra",
 };
 
 const INTERVALO_CONSULTA_MS = 1500;
