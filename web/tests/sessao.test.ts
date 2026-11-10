@@ -301,3 +301,27 @@ test("tradução vazia não gera palavras", () => {
   // Ação e Validação
   assert.deepEqual(palavrasDaTraducao(linha), []);
 });
+
+test("palavra traduzida que atravessa uma pausa termina antes dela se a maior parte estiver antes", () => {
+  // Cenário: o canto para entre 2 e 10 s, e "xyz" cobre "ab" e o começo de "cdef"
+  const linha = linhaCantada("xyz uvw", [{ texto: "ab", ini: 1, fim: 2 }, { texto: "cdef", ini: 10, fim: 11 }]);
+
+  // Ação
+  const palavras = palavrasDaTraducao(linha);
+
+  // Validação
+  assert.deepEqual(palavras[0], { texto: "xyz", ini: 1, fim: 2 });
+  assert.deepEqual(palavras[1], { texto: "uvw", ini: 10.25, fim: 11 });
+});
+
+test("palavra traduzida que atravessa uma pausa espera a voz voltar se a maior parte estiver depois", () => {
+  // Cenário: "xyz" cobre "a" e o começo de "bcdef"
+  const linha = linhaCantada("xyz uvw", [{ texto: "a", ini: 1, fim: 2 }, { texto: "bcdef", ini: 10, fim: 11 }]);
+
+  // Ação
+  const [primeira] = palavrasDaTraducao(linha);
+
+  // Validação
+  assert.equal(primeira.ini, 10);
+  assert.ok(Math.abs(primeira.fim! - 10.4) < 1e-9);
+});

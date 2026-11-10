@@ -19,6 +19,7 @@ const LIMIAR_REPETIR_S = 1.5;
 const RECUO_AO_SALTAR_S = 0.15;
 const TOLERANCIA_SALTO_S = 0.25;
 const IMPRECISAO_DO_AUDIO_S = 0.03;
+const PAUSA_NO_CANTO_S = 1;
 
 function inicioVisivel(linhas: Linha[], i: number): number {
   const fantasma = linhas[i].ini - FANTASMA_S;
@@ -84,6 +85,21 @@ function tempoDaLetra(palavras: Palavra[], letras: number, noInicio: boolean): n
   return palavras.at(-1)?.fim ?? null;
 }
 
+/** Palavra traduzida não acende durante o silêncio: fica do lado da pausa onde está a maior parte dela. */
+function semAtravessarPausa(cantadas: Palavra[], palavra: Palavra, meio: number | null): Palavra {
+  if (palavra.ini === null || palavra.fim === null || meio === null) return palavra;
+  let ini = palavra.ini;
+  let fim = palavra.fim;
+  for (let i = 1; i < cantadas.length; i++) {
+    const antes = cantadas[i - 1].fim;
+    const depois = cantadas[i].ini;
+    if (antes === null || depois === null || depois - antes < PAUSA_NO_CANTO_S || antes < ini || depois > fim) continue;
+    if (meio <= antes) fim = antes;
+    else ini = depois;
+  }
+  return { ...palavra, ini, fim };
+}
+
 /**
  * A tradução não tem tempo medido na voz. Cada palavra dela recebe o tempo do trecho
  * equivalente do inglês, em proporção de letras, então segue o ritmo e as pausas do canto.
@@ -94,10 +110,12 @@ export function palavrasDaTraducao(linha: Linha): Palavra[] {
   const letrasDoIngles = totalDeLetras(linha.palavras.map((palavra) => palavra.texto));
   let feitas = 0;
   return textos.map((texto) => {
-    const ini = tempoDaLetra(linha.palavras, (feitas / letrasDaTraducao) * letrasDoIngles, true);
+    const comeco = (feitas / letrasDaTraducao) * letrasDoIngles;
     feitas += Array.from(texto).length;
-    const fim = tempoDaLetra(linha.palavras, (feitas / letrasDaTraducao) * letrasDoIngles, false);
-    return { texto, ini, fim };
+    const final = (feitas / letrasDaTraducao) * letrasDoIngles;
+    const ini = tempoDaLetra(linha.palavras, comeco, true);
+    const fim = tempoDaLetra(linha.palavras, final, false);
+    return semAtravessarPausa(linha.palavras, { texto, ini, fim }, tempoDaLetra(linha.palavras, (comeco + final) / 2, false));
   });
 }
 
