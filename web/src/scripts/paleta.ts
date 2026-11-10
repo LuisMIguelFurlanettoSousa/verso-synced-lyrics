@@ -46,7 +46,7 @@ function linhaDoTema(tema: Tema, i: number): HTMLLIElement {
 
   const marca = document.createElement("span");
   marca.className = "tema-marca";
-  marca.textContent = tema.nome === salvo?.nome ? "✓" : "";
+  marca.dataset.atual = tema.nome === (salvo?.nome ?? "serika_dark") ? "sim" : "nao";
 
   linha.append(marca, nome, bolhas);
   return linha;

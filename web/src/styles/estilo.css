@@ -150,9 +150,9 @@ ul {
   transition: color var(--curva);
 }
 
-body[data-foco="sim"] .marca,
-body[data-foco="sim"] .marca-nome {
-  color: var(--sub-color);
+body[data-foco="sim"] .topo {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .config {
@@ -186,10 +186,6 @@ body[data-estado="sessao"] .topo .config {
   visibility: visible;
 }
 
-body[data-foco="sim"] .topo .config {
-  opacity: 0;
-}
-
 .palco {
   display: grid;
   align-items: center;
@@ -218,7 +214,7 @@ body[data-foco="sim"] .topo .config {
   padding: 1.5rem;
   border-radius: var(--raio);
   background: var(--sub-alt-color);
-  color: var(--sub-color);
+  color: var(--text-color);
   font-size: clamp(1.1rem, 1rem + 0.6vw, 1.5rem);
   text-align: center;
   cursor: pointer;
@@ -226,7 +222,7 @@ body[data-foco="sim"] .topo .config {
 }
 
 .soltar:hover {
-  color: var(--text-color);
+  color: var(--main-color);
 }
 
 body[data-arrastando="sim"] .soltar {
@@ -493,8 +489,11 @@ body[data-pausado="sim"] .cursor {
   opacity: 0.72;
 }
 
+/* Na ordem invertida a tradução cresce para cima, e o inglês não muda de altura. */
 body[data-ordem="traducao"] .pt {
-  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .nota {
@@ -518,7 +517,18 @@ body[data-foco="sim"] .rodape {
 .teclas {
   display: grid;
   justify-items: center;
+  gap: 0.4rem;
   min-height: 1.5rem;
+}
+
+.teclas .atalho-temas {
+  display: flex;
+}
+
+kbd .icone {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
 }
 
 .grupo-teclas {
@@ -552,10 +562,7 @@ body[data-estado="sessao"] [data-dica="sessao"] {
 
 .rodape-linha {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  justify-content: flex-end;
 }
 
 .paleta {
@@ -576,8 +583,9 @@ body[data-estado="sessao"] [data-dica="sessao"] {
   flex-direction: column;
 }
 
+/* Sem escurecer o fundo: a página inteira é a prévia do tema. */
 .paleta::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: transparent;
 }
 
 .paleta-busca {
@@ -606,7 +614,7 @@ body[data-estado="sessao"] [data-dica="sessao"] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 1rem;
+  padding: 0.3rem 1rem;
   color: var(--sub-color);
   cursor: pointer;
 }
@@ -620,6 +628,16 @@ body[data-estado="sessao"] [data-dica="sessao"] {
   width: 1rem;
   height: 1rem;
   flex: none;
+}
+
+.tema-marca[data-atual="sim"]::before {
+  content: "";
+  display: block;
+  width: 0.35rem;
+  height: 0.7rem;
+  border: solid currentColor;
+  border-width: 0 0.13rem 0.13rem 0;
+  transform: translate(0.3rem, 0) rotate(45deg);
 }
 
 .tema-nome {
@@ -643,6 +661,26 @@ body[data-estado="sessao"] [data-dica="sessao"] {
 @media (max-height: 560px) {
   .soltar {
     min-height: 6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .lista button {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .grupo-teclas button {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .teclas .atalho-temas {
+    display: none;
   }
 }
 

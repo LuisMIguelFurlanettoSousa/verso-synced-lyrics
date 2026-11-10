@@ -60,6 +60,7 @@ const textoIngles = el("en");
 const textoTraducao = el("pt");
 const cursor = el("cursor");
 const nota = el("nota");
+const dicaPausa = el("dica-pausa");
 
 let estado: Estado = "entrada";
 let envio: string | null = null;
@@ -383,6 +384,7 @@ function sairDaSessao(): void {
   linhaAtual = null;
   delete corpo.dataset.foco;
   delete corpo.dataset.pausado;
+  dicaPausa.textContent = "pausa";
   recomecar();
 }
 
@@ -550,12 +552,14 @@ function ligarControles(): void {
   }
   audio.addEventListener("pause", () => {
     if (estado !== "sessao") return;
+    dicaPausa.textContent = "continua";
     corpo.dataset.pausado = "sim";
     window.clearTimeout(temporizadorFoco);
     delete corpo.dataset.foco;
   });
   audio.addEventListener("play", () => {
     if (estado !== "sessao") return;
+    dicaPausa.textContent = "pausa";
     delete corpo.dataset.pausado;
     mostrarInterface(FOCO_MOVIMENTO_MS);
   });
