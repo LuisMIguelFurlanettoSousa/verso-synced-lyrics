@@ -18,7 +18,7 @@ Para desligar: `docker compose down`. As músicas preparadas continuam guardadas
 
 ## Usar
 
-A primeira análise de cada música roda na CPU e leva alguns minutos. Depois ela fica guardada e abre na hora.
+A primeira análise de cada música roda na CPU e leva alguns minutos. Depois ela fica guardada e abre na hora. As 5 últimas aparecem na tela inicial, em "tocadas recentemente".
 
 Na barra de cima você escolhe quantas vezes a música toca: uma só, 3x, 5x, 10x, infinito ou um número de 1 a 999. O número conta o total de vezes, incluindo a primeira.
 

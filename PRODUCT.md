@@ -28,7 +28,7 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 
 ## Capabilities and Constraints
 
-- Entrada: arrastar um MP3 ou digitar o nome da música.
+- Entrada: arrastar um MP3 ou digitar o nome da música. As 5 últimas tocadas ficam na tela inicial e abrem sem processar de novo.
 - Reconhecimento pelo arquivo: lê as etiquetas e o nome do arquivo, mostra a música encontrada e espera a pessoa confirmar ou corrigir, porque a análise leva alguns minutos.
 - A letra vem do LRCLIB. O letras.mus.br bloqueia acesso automático e esse bloqueio não deve ser contornado.
 - Com só o nome da música, o áudio vem do YouTube, como na skill. Isso vale para o uso local; a origem do áudio num site público está em aberto.

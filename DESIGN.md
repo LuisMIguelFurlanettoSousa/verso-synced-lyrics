@@ -289,6 +289,7 @@ Pequenos blocos que dão ao rodapé a cara de teclado.
 - **Sombra e borda:** nenhuma.
 - **Painel de soltar:** chamada centralizada em `text` com ícone de `2rem`, padding `1.5rem` e altura mínima `clamp(9rem, 28dvh, 15rem)`. Sob o ponteiro a chamada passa a `main`. Durante o arraste o painel inteiro fica `main` com letra `bg`, e o texto muda para "pode soltar".
 - **Lista de candidatos:** linhas com padding `0.7rem 1rem`, música e artista nas pontas, em `sub`. Sob o ponteiro passam a `text`, e a selecionada inverte. As setas escolhem.
+- **Lista de recentes:** a mesma lista, na tela de entrada, abaixo da busca, com até 5 músicas e o título "tocadas recentemente" em `sub`, a `0.8rem`. A música fica em `text` e o artista em `sub`. Sob o ponteiro ou com foco a linha inverte. Sem nenhuma música pronta, nada aparece. Com a lista na tela, o painel de soltar cai para altura mínima `clamp(6rem, 18dvh, 10rem)`.
 
 ### Inputs / Fields
 - **Estilo:** fundo `subAlt`, cantos de `0.5rem`, sem borda, padding `0.8rem 1rem`, lupa e placeholder em `sub`, texto digitado em `text`.

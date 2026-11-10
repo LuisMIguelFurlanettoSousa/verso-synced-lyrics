@@ -15,6 +15,8 @@ export type Etapa = "fila" | "letra" | "voz" | "palavras" | "traducao";
 
 export type Musica = { id: string; artista: string; musica: string; duracao: number; linhas: Linha[] };
 
+export type Recente = { id: string; artista: string; musica: string };
+
 export type Situacao =
   | { estado: "preparando"; etapa: Etapa }
   | { estado: "erro"; erro: string }
@@ -59,6 +61,15 @@ export function iniciar(pedido: Pedido): Promise<{ id: string }> {
 
 export function situacao(id: string): Promise<Situacao> {
   return pedir(`/api/musicas/${encodeURIComponent(id)}`);
+}
+
+export async function recentes(): Promise<Recente[]> {
+  const { musicas } = await pedir<{ musicas: Recente[] }>("/api/musicas");
+  return musicas;
+}
+
+export function marcarTocada(id: string): Promise<void> {
+  return pedir(`/api/musicas/${encodeURIComponent(id)}/tocada`, { method: "POST" });
 }
 
 export function urlAudio(id: string): string {

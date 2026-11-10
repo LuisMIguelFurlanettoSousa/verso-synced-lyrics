@@ -1,5 +1,5 @@
-import { buscar, ErroApi, identificar, iniciar, situacao, urlAudio } from "./api.ts";
-import type { Candidato, Etapa, Musica, Pedido } from "./api.ts";
+import { buscar, ErroApi, identificar, iniciar, marcarTocada, recentes, situacao, urlAudio } from "./api.ts";
+import type { Candidato, Etapa, Musica, Pedido, Recente } from "./api.ts";
 import { criarFluxos } from "./fluxo.ts";
 import { iniciarPaleta, paletaAberta } from "./paleta.ts";
 import { deveRepetir, lerRepeticao, numeroDigitado, rotuloContador } from "./repeticao.ts";
@@ -47,6 +47,8 @@ const seletor = el<HTMLInputElement>("arquivo");
 const chamada = el("chamada");
 const campoBusca = el<HTMLInputElement>("busca");
 const aviso = el("aviso");
+const caixaRecentes = el("recentes");
+const listaRecentes = el("lista-recentes");
 const lendo = el("lendo");
 const listaCandidatos = el("candidatos");
 const abrirColar = el("abrir-colar");
@@ -78,6 +80,7 @@ let arrastos = 0;
 const fluxos = criarFluxos();
 
 let linhas: Linha[] = [];
+let idDaMusica: string | null = null;
 let quadroAgendado = 0;
 let telaAtual = "";
 let linhaAtual: Linha | null = null;
@@ -114,11 +117,50 @@ function atualizarChamada(arrastando = false): void {
   else delete corpo.dataset.arrastando;
 }
 
+function botaoDeMusica(nomeDaMusica: string, nomeDoArtista: string, aoClicar: () => void): HTMLButtonElement {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.lang = "en";
+  const nome = document.createElement("span");
+  nome.textContent = nomeDaMusica;
+  const quem = document.createElement("span");
+  quem.textContent = nomeDoArtista;
+  botao.append(nome, quem);
+  botao.addEventListener("click", aoClicar);
+  return botao;
+}
+
+function abrirRecente(id: string): void {
+  guardarPedido(null);
+  history.replaceState(null, "", `#${id}`);
+  void acompanhar(id, fluxos.novo());
+}
+
+function desenharRecentes(musicas: Recente[]): void {
+  caixaRecentes.hidden = musicas.length === 0;
+  listaRecentes.replaceChildren(
+    ...musicas.map(({ id, musica, artista: nomeArtista }) => {
+      const item = document.createElement("li");
+      item.append(botaoDeMusica(musica, nomeArtista, () => abrirRecente(id)));
+      return item;
+    }),
+  );
+}
+
+async function atualizarRecentes(): Promise<void> {
+  try {
+    desenharRecentes(await recentes());
+  } catch {
+    // A lista é um atalho: sem ela, buscar e arrastar continuam funcionando.
+  }
+}
+
 function mostrarEntrada(mensagem = ""): void {
   atualizarChamada();
   aviso.textContent = mensagem;
   ir("entrada");
   campoBusca.focus();
+  void atualizarRecentes();
 }
 
 // O pedido fica na sessão da aba para "tentar de novo" continuar funcionando depois de recarregar.
@@ -156,20 +198,12 @@ function desenharCandidatos(): void {
   listaCandidatos.replaceChildren(
     ...candidatos.map((candidato, i) => {
       const item = document.createElement("li");
-      const botao = document.createElement("button");
-      botao.type = "button";
-      botao.tabIndex = -1;
-      botao.lang = "en";
-      botao.setAttribute("aria-selected", String(i === selecionado));
-      const nome = document.createElement("span");
-      nome.textContent = candidato.musica;
-      const quem = document.createElement("span");
-      quem.textContent = candidato.artista;
-      botao.append(nome, quem);
-      botao.addEventListener("click", () => {
+      const botao = botaoDeMusica(candidato.musica, candidato.artista, () => {
         selecionado = i;
         void confirmar();
       });
+      botao.tabIndex = -1;
+      botao.setAttribute("aria-selected", String(i === selecionado));
       item.append(botao);
       return item;
     }),
@@ -280,6 +314,7 @@ async function acompanhar(id: string, vale: () => boolean): Promise<void> {
 }
 
 function mostrarPronta(musica: Musica): void {
+  idDaMusica = musica.id;
   linhas = musica.linhas;
   audio.src = urlAudio(musica.id);
   audio.load();
@@ -389,6 +424,8 @@ function comecarSessao(): void {
   ir("sessao");
   (document.activeElement as HTMLElement | null)?.blur();
   void audio.play();
+  // Falhar aqui só deixa a lista de recentes desatualizada; a música segue tocando.
+  if (idDaMusica) marcarTocada(idDaMusica).catch(() => {});
   cancelAnimationFrame(quadroAgendado);
   quadroAgendado = requestAnimationFrame(quadro);
   mostrarInterface(FOCO_INICIO_MS);
@@ -675,6 +712,7 @@ ligarControles();
 ligarArrastar();
 atualizarChamada();
 campoBusca.focus();
+void atualizarRecentes();
 if (location.hash.length > 1) {
   pedidoAtual = lerPedidoGuardado();
   void acompanhar(decodeURIComponent(location.hash.slice(1)), fluxos.novo());
