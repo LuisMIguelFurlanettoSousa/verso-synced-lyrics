@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import sys
 from unittest.mock import Mock
 
@@ -338,3 +339,90 @@ def test_musica_salva_no_formato_antigo_ganha_tempo_por_palavra_sem_refazer_a_an
     assert linha["pt"] == "três quatro"
     servicos.analisar.assert_called_once()
     assert json.loads(arquivo.read_text(encoding="utf-8"))["formato"] == 2
+
+
+def musica_pronta(preparos, nome, instante, artista="A", id_=None):
+    """Cria no disco uma música já preparada e fixa a hora em que ela ficou pronta."""
+    id_ = id_ or f"a-{nome}"
+    pasta = preparos.musicas / id_
+    pasta.mkdir()
+    (pasta / "musica.json").write_text(json.dumps({"id": id_, "artista": artista, "musica": nome}), encoding="utf-8")
+    os.utime(pasta / "musica.json", (instante, instante))
+    return id_
+
+
+def test_recentes_traz_a_ultima_tocada_primeiro(tmp_path, servicos):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+    antiga = musica_pronta(preparos, "antiga", 100)
+    musica_pronta(preparos, "nova", 200)
+
+    # Ação
+    preparos.marcar_tocada(antiga)
+
+    # Validação
+    assert [m["musica"] for m in preparos.recentes()] == ["antiga", "nova"]
+
+
+def test_recentes_sem_nenhuma_tocada_segue_a_hora_em_que_ficaram_prontas(tmp_path, servicos):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+    musica_pronta(preparos, "antiga", 100)
+    id_nova = musica_pronta(preparos, "nova", 200)
+
+    # Ação
+    recentes = preparos.recentes()
+
+    # Validação
+    assert recentes == [{"id": id_nova, "artista": "A", "musica": "nova"}, {"id": "a-antiga", "artista": "A", "musica": "antiga"}]
+
+
+def test_recentes_junta_versoes_da_mesma_musica_e_fica_com_a_mais_recente(tmp_path, servicos):
+    # Cenário: a mesma música veio por envio e pelo YouTube
+    preparos = novo(tmp_path, servicos)
+    musica_pronta(preparos, "igual", 100, id_="a-igual-envio")
+    musica_pronta(preparos, "igual", 200, id_="a-igual-youtube")
+
+    # Ação
+    recentes = preparos.recentes()
+
+    # Validação
+    assert [m["id"] for m in recentes] == ["a-igual-youtube"]
+
+
+def test_recentes_mostra_no_maximo_cinco_musicas(tmp_path, servicos):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+    for n in range(7):
+        musica_pronta(preparos, f"m{n}", 100 + n)
+
+    # Ação
+    recentes = preparos.recentes()
+
+    # Validação
+    assert [m["musica"] for m in recentes] == ["m6", "m5", "m4", "m3", "m2"]
+
+
+def test_recentes_ignora_musica_que_ainda_nao_ficou_pronta(tmp_path, servicos):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+    (preparos.musicas / "a-pela-metade").mkdir()
+
+    # Ação
+    recentes = preparos.recentes()
+
+    # Validação
+    assert recentes == []
+
+
+@pytest.mark.parametrize("id_", ["nao-existe", "../../etc"])
+def test_marcar_tocada_recusa_id_invalido_ou_desconhecido(tmp_path, servicos, id_):
+    # Cenário
+    preparos = novo(tmp_path, servicos)
+
+    # Ação
+    marcou = preparos.marcar_tocada(id_)
+
+    # Validação
+    assert marcou is False
+    assert list(preparos.musicas.iterdir()) == []

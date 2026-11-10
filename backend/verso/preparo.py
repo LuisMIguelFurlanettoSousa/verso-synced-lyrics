@@ -26,8 +26,9 @@ LIMITE_ENVIO = 50 * 1024 * 1024
 TAMANHO_BLOCO = 1024 * 1024
 TAMANHO_SLUG = 80
 FORMATO_MUSICA = 2
+LIMITE_RECENTES = 5
 
-log = logging.getLogger(__name__)
+log =logging.getLogger(__name__)
 
 
 class ArquivoGrande(Exception):
@@ -77,6 +78,12 @@ def _gravar_json(caminho, dados):
 
 def _ler_json(caminho):
     return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+def _ultima_vez(pasta):
+    """Hora da última reprodução; música que nunca tocou conta de quando ficou pronta."""
+    tocada = pasta / "tocada"
+    return (tocada if tocada.exists() else pasta / "musica.json").stat().st_mtime
 
 
 class Preparos:
@@ -151,6 +158,27 @@ class Preparos:
             return None
         caminho = self.musicas / id_ / "audio.mp3"
         return caminho if caminho.exists() else None
+
+    def marcar_tocada(self, id_):
+        if not ID_VALIDO.match(id_):
+            return False
+        pasta = self.musicas / id_
+        if not (pasta / "musica.json").exists():
+            return False
+        (pasta / "tocada").touch()
+        return True
+
+    def recentes(self):
+        """Envio e YouTube da mesma música são pastas diferentes, mas na lista seriam duas linhas iguais."""
+        prontas = [pasta for pasta in self.musicas.iterdir() if (pasta / "musica.json").exists()]
+        achadas = {}
+        for pasta in sorted(prontas, key=_ultima_vez, reverse=True):
+            dados = _ler_json(pasta / "musica.json")
+            achadas.setdefault((dados["artista"], dados["musica"]),
+                               {"id": dados["id"], "artista": dados["artista"], "musica": dados["musica"]})
+            if len(achadas) == LIMITE_RECENTES:
+                break
+        return list(achadas.values())
 
     def _marcar(self, id_, estado):
         with self.trava:

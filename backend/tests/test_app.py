@@ -171,6 +171,39 @@ def test_id_invalido_ou_desconhecido_responde_404(cliente, caminho):
     assert resposta.status_code == 404
 
 
+def test_musica_preparada_aparece_nas_recentes(cliente):
+    # Cenário
+    id_ = cliente.post("/api/musicas", json={"artista": "A", "musica": "B"}).json()["id"]
+
+    # Ação
+    resposta = cliente.get("/api/musicas")
+
+    # Validação
+    assert resposta.json() == {"musicas": [{"id": id_, "artista": "A", "musica": "B"}]}
+
+
+def test_marcar_como_tocada_responde_sem_corpo(cliente):
+    # Cenário
+    id_ = cliente.post("/api/musicas", json={"artista": "A", "musica": "B"}).json()["id"]
+
+    # Ação
+    resposta = cliente.post(f"/api/musicas/{id_}/tocada")
+
+    # Validação
+    assert resposta.status_code == 204
+    assert resposta.content == b""
+
+
+@pytest.mark.parametrize("caminho", ["/api/musicas/nao-existe/tocada", "/api/musicas/INVALIDO!/tocada"])
+def test_marcar_como_tocada_musica_desconhecida_responde_404(cliente, caminho):
+    # Cenário e Ação
+    resposta = cliente.post(caminho)
+
+    # Validação
+    assert resposta.status_code == 404
+    assert resposta.json() == {"erro": "NAO_ENCONTRADA"}
+
+
 def test_pagina_e_servida_na_raiz(tmp_path, buscar):
     # Cenário
     web = tmp_path / "web"

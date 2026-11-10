@@ -48,6 +48,10 @@ def criar_app(preparos, pasta_web=None, buscar_candidatos=letra.buscar_candidato
     def buscar_por_nome(q: str = ""):
         return {"candidatos": buscar(q.strip())}
 
+    @app.get("/api/musicas")
+    def recentes():
+        return {"musicas": preparos.recentes()}
+
     @app.post("/api/musicas", status_code=202)
     def iniciar(pedido: Pedido):
         if pedido.letra is not None and not preparos.caminho_envio(pedido.envio):
@@ -58,6 +62,11 @@ def criar_app(preparos, pasta_web=None, buscar_candidatos=letra.buscar_candidato
     def situacao(id_: str):
         atual = preparos.situacao(id_)
         return atual if atual is not None else _erro(404, "NAO_ENCONTRADA")
+
+    @app.post("/api/musicas/{id_}/tocada", status_code=204)
+    def marcar_tocada(id_: str):
+        if not preparos.marcar_tocada(id_):
+            return _erro(404, "NAO_ENCONTRADA")
 
     @app.get("/api/musicas/{id_}/audio")
     def audio(id_: str):
