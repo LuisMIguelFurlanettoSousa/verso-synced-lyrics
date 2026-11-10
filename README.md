@@ -42,7 +42,7 @@ O visual e os 187 temas vêm do [Monkeytype](https://github.com/monkeytypegame/m
 
 A letra vem do [LRCLIB](https://lrclib.net). Com o nome da música, o áudio vem do YouTube. O Demucs isola a voz, o Whisper confere onde cada linha foi cantada e um alinhamento forçado mede o tempo de cada palavra. 
 
-A tradução usa o serviço gratuito do Google Tradutor, com a letra enviada de uma vez para dar contexto. Esse serviço não é oficial: funciona para uso local, mas um site público precisa de uma API contratada. Quem tem assinatura do Claude pode gerar um token com `claude setup-token` e colocá-lo num arquivo `.env`, copiado de `.env.example`. Com ele, a tradução segue o sentido da música e entende melhor as gírias.
+A tradução usa o serviço gratuito do Google Tradutor, com a letra enviada de uma vez para dar contexto. Esse serviço não é oficial: funciona para uso local, mas um site público precisa de uma API contratada. Quando o Google recusa o pedido, o que acontece se ele achar que a sua rede faz consultas automáticas, um modelo na própria máquina ([Opus-MT](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt), CC-BY-4.0) traduz, com resultado mais literal. Quem tem assinatura do Claude pode gerar um token com `claude setup-token` e colocá-lo num arquivo `.env`, copiado de `.env.example`. Com ele, a tradução segue o sentido da música e entende melhor as gírias.
 
 ## Desenvolver
 

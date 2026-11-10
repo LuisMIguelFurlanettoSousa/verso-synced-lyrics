@@ -32,6 +32,14 @@ COPY backend/verso/__init__.py backend/verso/modelos.py ./verso/
 RUN python -c "from verso.modelos import baixar; baixar()"
 RUN curl -fsSL https://claude.ai/install.sh | bash -s 2.1.321
 
+# O tradutor local vem depois do resto para não invalidar as camadas pesadas acima.
+USER root
+COPY backend/requirements-traducao.txt ./
+RUN pip install --no-cache-dir -r requirements-traducao.txt
+USER verso
+COPY backend/verso/traducao_local.py ./verso/
+RUN python -c "from verso.traducao_local import baixar; baixar()"
+
 COPY backend/verso ./verso
 COPY --from=tela /web/dist ./web
 ENV VERSO_DADOS=/dados VERSO_WEB=/app/web VERSO_HOST=0.0.0.0 VERSO_PORTA=8000 HF_HUB_OFFLINE=1

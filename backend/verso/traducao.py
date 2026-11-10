@@ -2,12 +2,14 @@
 
 Sem nenhuma configuração, usa o serviço gratuito do Google Tradutor, que não pede chave.
 Esse serviço não é oficial, então serve para uso local: um site público precisa de uma API contratada.
+Quando o Google recusa, um modelo na própria máquina traduz, com resultado mais literal.
 Com um token do Claude no ambiente, a tradução considera o sentido da música inteira.
 """
 import json
 import logging
 import os
 import subprocess
+import sys
 import urllib.parse
 import urllib.request
 
@@ -79,6 +81,23 @@ def _com_google(linhas, consultar):
     return traducoes
 
 
+def traduzir_local(linhas, executar=subprocess.run):
+    try:
+        resultado = executar([sys.executable, "-m", "verso.traducao_local"], input=json.dumps(linhas), capture_output=True,
+                             text=True, timeout=TEMPO_LIMITE_S)
+    except (OSError, subprocess.TimeoutExpired) as erro:
+        raise ErroTraducao(str(erro)) from erro
+    if resultado.returncode:
+        raise ErroTraducao(resultado.stderr[-200:])
+    try:
+        traducoes = json.loads(resultado.stdout.strip().splitlines()[-1])
+    except (json.JSONDecodeError, IndexError) as erro:
+        raise ErroTraducao("resposta inválida do tradutor local") from erro
+    if not isinstance(traducoes, list) or len(traducoes) != len(linhas):
+        raise ErroTraducao("o tradutor local não devolveu uma tradução por linha")
+    return traducoes
+
+
 def _montar_prompt(linhas, unicas, artista, musica):
     numeradas = "\n".join(f"{i}. {l}" for i, l in enumerate(unicas, 1))
     letra = "\n".join(linhas)
@@ -113,7 +132,8 @@ def _com_claude(linhas, unicas, artista, musica, executar):
     raise ultimo_erro
 
 
-def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consultar_google, ambiente=os.environ):
+def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consultar_google, ambiente=os.environ,
+             local=traduzir_local):
     """Uma tradução por linha. Refrão repetido recebe a mesma tradução, e vocalização fica vazia."""
     unicas = {}
     for linha in linhas:
@@ -129,7 +149,11 @@ def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consult
         except ErroTraducao as erro:
             log.warning("o Claude não traduziu (%s); usando o Google Tradutor", str(erro)[:200])
     if traducoes is None:
-        traducoes = _com_google(list(unicas.values()), consultar)
+        try:
+            traducoes = _com_google(list(unicas.values()), consultar)
+        except ErroTraducao as erro:
+            log.warning("o Google não traduziu (%s); usando o tradutor local", str(erro)[:200])
+            traducoes = local(list(unicas.values()))
 
     por_chave = dict(zip(unicas, traducoes))
     return ["" if eh_vocalizacao(l) else por_chave[chave_repeticao(l)] for l in linhas]

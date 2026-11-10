@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from verso.traducao import ErroTraducao, interpretar_google, traduzir
+from verso.traducao import ErroTraducao, interpretar_google, traduzir, traduzir_local
 
 
 COM_TOKEN = {"CLAUDE_CODE_OAUTH_TOKEN": "token"}
@@ -13,8 +13,13 @@ def google_fora_do_ar(texto):
     raise OSError("sem rede")
 
 
+def local_fora_do_ar(linhas):
+    raise ErroTraducao("sem tradutor local")
+
+
 def via_claude(linhas, artista, musica, executar):
-    return traduzir(linhas, artista, musica, executar=executar, ambiente=COM_TOKEN, consultar=google_fora_do_ar)
+    return traduzir(linhas, artista, musica, executar=executar, ambiente=COM_TOKEN, consultar=google_fora_do_ar,
+                    local=local_fora_do_ar)
 
 
 def resposta(*traducoes):
@@ -187,10 +192,61 @@ def test_letra_longa_e_dividida_sem_perder_a_ordem():
     assert len(chamadas) == 3
 
 
-def test_google_fora_do_ar_vira_erro_de_traducao():
+def test_google_e_tradutor_local_fora_do_ar_viram_erro_de_traducao():
     # Cenário e Ação e Validação
     with pytest.raises(ErroTraducao):
-        traduzir(["Hi there"], "A", "B", executar=sem_token_nao_chama, ambiente={}, consultar=google_fora_do_ar)
+        traduzir(["Hi there"], "A", "B", executar=sem_token_nao_chama, ambiente={}, consultar=google_fora_do_ar,
+                 local=local_fora_do_ar)
+
+
+def test_google_recusando_passa_as_linhas_unicas_para_o_tradutor_local():
+    # Cenário: o refrão aparece duas vezes e o Google recusa o pedido
+    recebidas = []
+
+    def local(linhas):
+        recebidas.extend(linhas)
+        return ["Oi", "Tchau"]
+
+    # Ação
+    saida = traduzir(["Hi there", "Bye now", "Hi there"], "A", "B", executar=sem_token_nao_chama, ambiente={},
+                     consultar=google_fora_do_ar, local=local)
+
+    # Validação
+    assert recebidas == ["Hi there", "Bye now"]
+    assert saida == ["Oi", "Tchau", "Oi"]
+
+
+def processo(codigo=0, saida=""):
+    return lambda *a, **k: subprocess.CompletedProcess(a, codigo, stdout=saida, stderr="falhou")
+
+
+def test_tradutor_local_devolve_uma_traducao_por_linha():
+    # Cenário: bibliotecas podem escrever avisos antes do resultado
+    executar = processo(saida='aviso qualquer\n["Oi", "Tchau"]\n')
+
+    # Ação
+    saida = traduzir_local(["Hi", "Bye"], executar=executar)
+
+    # Validação
+    assert saida == ["Oi", "Tchau"]
+
+
+@pytest.mark.parametrize("executar", [processo(codigo=1), processo(saida=""), processo(saida="nao e json"),
+                                      processo(saida='["so uma"]'), processo(saida='{"a": 1, "b": 2}')])
+def test_tradutor_local_com_problema_vira_erro_de_traducao(executar):
+    # Cenário e Ação e Validação
+    with pytest.raises(ErroTraducao):
+        traduzir_local(["Hi", "Bye"], executar=executar)
+
+
+def test_tradutor_local_ausente_vira_erro_de_traducao():
+    # Cenário
+    def executar(*a, **k):
+        raise OSError("python não encontrado")
+
+    # Ação e Validação
+    with pytest.raises(ErroTraducao):
+        traduzir_local(["Hi"], executar=executar)
 
 
 def test_resposta_do_google_junta_os_trechos_e_ignora_os_vazios():
