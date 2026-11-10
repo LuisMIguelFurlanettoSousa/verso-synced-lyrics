@@ -2,6 +2,8 @@ import { buscar, ErroApi, identificar, iniciar, situacao, urlAudio } from "./api
 import type { Candidato, Etapa, Musica, Pedido } from "./api.ts";
 import { criarFluxos } from "./fluxo.ts";
 import { iniciarPaleta, paletaAberta } from "./paleta.ts";
+import { deveRepetir, lerRepeticao, numeroDigitado, rotuloContador } from "./repeticao.ts";
+import type { Repeticao } from "./repeticao.ts";
 import { letrasAcesas, oQueMostrar, posicaoCursor, tempoAoNavegar } from "./sessao.ts";
 import type { Linha, Tela } from "./sessao.ts";
 
@@ -34,6 +36,7 @@ const FOCO_INICIO_MS = 4000;
 const FOCO_MOVIMENTO_MS = 2500;
 const CHAVE_ORDEM = "verso.ordem";
 const CHAVE_PEDIDO = "verso.pedido";
+const CHAVE_REPETICAO = "verso.repeticao";
 
 function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -61,6 +64,9 @@ const textoTraducao = el("pt");
 const cursor = el("cursor");
 const nota = el("nota");
 const dicaPausa = el("dica-pausa");
+const campoRepetir = el<HTMLInputElement>("repetir-numero");
+const contador = el("contador");
+const resumo = el("resumo");
 
 let estado: Estado = "entrada";
 let envio: string | null = null;
@@ -81,6 +87,8 @@ let acesasPorPalavra: number[] = [];
 let posicaoAnterior = "";
 let cursorSaltando = false;
 let temporizadorFoco: number | undefined;
+let repeticao: Repeticao = "infinito";
+let tocadas = 1;
 
 function ir(novo: Estado): void {
   estado = novo;
@@ -277,6 +285,7 @@ function mostrarPronta(musica: Musica): void {
   audio.load();
   titulo.textContent = musica.musica;
   artista.textContent = musica.artista;
+  resumo.textContent = "";
   document.title = `Pronta: ${musica.musica}`;
   ir("pronta");
 }
@@ -362,9 +371,15 @@ function mostrarInterface(duracao: number): void {
   }, duracao);
 }
 
+function atualizarContador(): void {
+  contador.textContent = rotuloContador(repeticao, tocadas);
+}
+
 function comecarSessao(): void {
   telaAtual = "";
   linhaAtual = null;
+  tocadas = 1;
+  atualizarContador();
   document.title = "Verso";
   ir("sessao");
   (document.activeElement as HTMLElement | null)?.blur();
@@ -372,6 +387,23 @@ function comecarSessao(): void {
   cancelAnimationFrame(quadroAgendado);
   quadroAgendado = requestAnimationFrame(quadro);
   mostrarInterface(FOCO_INICIO_MS);
+}
+
+function terminarMusica(): void {
+  if (deveRepetir(repeticao, tocadas)) {
+    tocadas += 1;
+    atualizarContador();
+    audio.currentTime = 0;
+    void audio.play();
+    return;
+  }
+  cancelAnimationFrame(quadroAgendado);
+  window.clearTimeout(temporizadorFoco);
+  delete corpo.dataset.foco;
+  delete corpo.dataset.pausado;
+  audio.currentTime = 0;
+  resumo.textContent = tocadas > 1 ? `você ouviu ${tocadas} vezes` : "";
+  ir("pronta");
 }
 
 function sairDaSessao(): void {
@@ -428,6 +460,38 @@ function carregarOrdem(): void {
   aplicarOrdem(salva === "traducao" ? "traducao" : "ingles");
 }
 
+function marcarRepeticao(digitada: boolean): void {
+  for (const botao of document.querySelectorAll<HTMLElement>("[data-repetir]")) {
+    botao.setAttribute("aria-pressed", String(!digitada && botao.dataset.repetir === String(repeticao)));
+  }
+  if (digitada) campoRepetir.dataset.ativo = "sim";
+  else delete campoRepetir.dataset.ativo;
+  atualizarContador();
+}
+
+function escolherRepeticao(nova: Repeticao, digitada: boolean): void {
+  repeticao = nova;
+  marcarRepeticao(digitada);
+  try {
+    localStorage.setItem(CHAVE_REPETICAO, String(nova));
+  } catch {
+    // Sem armazenamento, a escolha vale só até fechar a página.
+  }
+}
+
+function carregarRepeticao(): void {
+  let salva: string | null = null;
+  try {
+    salva = localStorage.getItem(CHAVE_REPETICAO);
+  } catch {
+    // Sem armazenamento, começa no padrão.
+  }
+  repeticao = lerRepeticao(salva);
+  const ehPadrao = document.querySelector(`[data-repetir="${repeticao}"]`) !== null;
+  campoRepetir.value = ehPadrao ? "" : String(repeticao);
+  marcarRepeticao(!ehPadrao);
+}
+
 function teclaDaSessao(evento: KeyboardEvent): void {
   const acoes: Record<string, () => void> = {
     " ": alternarPausa,
@@ -457,6 +521,13 @@ function teclaDaConfirmacao(evento: KeyboardEvent): void {
 
 function aoTeclar(evento: KeyboardEvent): void {
   if (paletaAberta() || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  if (evento.target === campoRepetir) {
+    if (evento.key === "Enter" || evento.key === "Escape") {
+      evento.preventDefault();
+      campoRepetir.blur();
+    }
+    return;
+  }
   if (estado === "sessao") return teclaDaSessao(evento);
   if (evento.key === "Escape" && estado !== "entrada") {
     evento.preventDefault();
@@ -550,8 +621,25 @@ function ligarControles(): void {
       escolherOrdem(botao.dataset.ordemBotao as Ordem);
     });
   }
+  for (const botao of document.querySelectorAll<HTMLElement>("[data-repetir]")) {
+    botao.addEventListener("click", () => {
+      botao.blur();
+      campoRepetir.value = "";
+      const valor = botao.dataset.repetir as string;
+      escolherRepeticao(valor === "infinito" ? "infinito" : Number(valor), false);
+    });
+  }
+  campoRepetir.addEventListener("input", () => {
+    campoRepetir.value = campoRepetir.value.replace(/\D/g, "");
+    const numero = numeroDigitado(campoRepetir.value);
+    if (numero !== null) escolherRepeticao(numero, true);
+  });
+  audio.addEventListener("ended", () => {
+    if (estado === "sessao") terminarMusica();
+  });
   audio.addEventListener("pause", () => {
-    if (estado !== "sessao") return;
+    // Ao chegar no fim o navegador também avisa "pause", e isso não é uma pausa da pessoa.
+    if (estado !== "sessao" || audio.ended) return;
     dicaPausa.textContent = "continua";
     corpo.dataset.pausado = "sim";
     window.clearTimeout(temporizadorFoco);
@@ -576,6 +664,7 @@ function ligarControles(): void {
 
 iniciarPaleta();
 carregarOrdem();
+carregarRepeticao();
 ligarControles();
 ligarArrastar();
 atualizarChamada();

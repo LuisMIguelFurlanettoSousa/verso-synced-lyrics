@@ -150,7 +150,7 @@ ul {
   transition: color var(--curva);
 }
 
-body[data-foco="sim"] .topo {
+body[data-foco="sim"] .topo:not(:focus-within) {
   opacity: 0;
   pointer-events: none;
 }
@@ -176,14 +176,39 @@ body[data-foco="sim"] .topo {
   color: var(--main-color);
 }
 
-.topo .config {
+.configs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
   visibility: hidden;
 }
 
-body[data-estado="entrada"] .topo .config,
-body[data-estado="pronta"] .topo .config,
-body[data-estado="sessao"] .topo .config {
+body[data-estado="entrada"] .configs,
+body[data-estado="pronta"] .configs,
+body[data-estado="sessao"] .configs {
   visibility: visible;
+}
+
+.config-numero {
+  width: 3.5ch;
+  padding: 0;
+  color: var(--sub-color);
+  text-align: center;
+}
+
+.config-numero:focus,
+.config-numero[data-ativo="sim"] {
+  color: var(--main-color);
+}
+
+.contador {
+  display: none;
+  color: var(--main-color);
+}
+
+body[data-estado="sessao"] .contador:not(:empty) {
+  display: inline;
 }
 
 .palco {
@@ -292,6 +317,10 @@ textarea::placeholder {
 
 .apoio {
   color: var(--sub-color);
+}
+
+.apoio:empty {
+  display: none;
 }
 
 .acoes {
@@ -631,7 +660,7 @@ body[data-estado="sessao"] [data-dica="sessao"] {
 }
 
 body:has(.paleta[open]) .teclas,
-body:has(.paleta[open]) .topo .config {
+body:has(.paleta[open]) .configs {
   visibility: hidden;
 }
 

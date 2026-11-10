@@ -21,7 +21,7 @@ import "../styles/estilo.css";
     </script>
   </head>
   <body data-estado="entrada" data-ordem="ingles">
-    <audio id="audio" preload="auto" loop></audio>
+    <audio id="audio" preload="auto"></audio>
 
     <header class="topo">
       <div class="marca">
@@ -32,9 +32,20 @@ import "../styles/estilo.css";
         </svg>
         <h1 class="marca-nome">verso</h1>
       </div>
-      <div class="config" role="group" aria-label="Ordem das frases">
-        <button type="button" data-ordem-botao="ingles">inglês em cima</button>
-        <button type="button" data-ordem-botao="traducao">tradução em cima</button>
+      <div class="configs">
+        <div class="config" role="group" aria-label="Ordem das frases">
+          <button type="button" data-ordem-botao="ingles">inglês em cima</button>
+          <button type="button" data-ordem-botao="traducao">tradução em cima</button>
+        </div>
+        <div class="config" role="group" aria-label="Quantas vezes a música toca">
+          <button type="button" data-repetir="1">não repetir</button>
+          <button type="button" data-repetir="3">3x</button>
+          <button type="button" data-repetir="5">5x</button>
+          <button type="button" data-repetir="10">10x</button>
+          <button type="button" data-repetir="infinito">infinito</button>
+          <input id="repetir-numero" class="config-numero" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="nº" aria-label="Número de vezes que a música toca" />
+          <span id="contador" class="contador" aria-live="off"></span>
+        </div>
       </div>
     </header>
 
@@ -95,6 +106,7 @@ import "../styles/estilo.css";
       <section data-tela="pronta" class="coluna" hidden>
         <h2 id="titulo" class="frase-tela frase-destaque" lang="en"></h2>
         <p id="artista" class="apoio"></p>
+        <p id="resumo" class="apoio"></p>
         <div class="acoes"><button id="comecar" class="botao" type="button">começar</button></div>
       </section>
 
