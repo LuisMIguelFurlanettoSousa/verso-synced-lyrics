@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from verso.traducao import ErroTraducao, interpretar_google, traduzir, traduzir_local
+from verso.traducao import ESPERA_ENTRE_LINHAS_S, ErroTraducao, interpretar_google, traduzir, traduzir_local
 
 
 COM_TOKEN = {"CLAUDE_CODE_OAUTH_TOKEN": "token"}
@@ -264,3 +264,17 @@ def test_resposta_estranha_do_google_vira_erro():
     # Cenário e Ação e Validação
     with pytest.raises(ErroTraducao):
         interpretar_google({"erro": "algo mudou"})
+
+
+def test_traducao_linha_a_linha_espera_entre_as_consultas():
+    # Cenário: o bloco volta sem a separação das linhas, e o Verso manda uma por uma
+    respostas = iter(["tudo junto", "um", "dois"])
+    esperas = []
+
+    # Ação
+    saida = traduzir(["one", "two"], "A", "B", executar=sem_token_nao_chama, ambiente={},
+                     consultar=lambda texto: next(respostas), esperar=esperas.append)
+
+    # Validação
+    assert saida == ["um", "dois"]
+    assert esperas == [ESPERA_ENTRE_LINHAS_S, ESPERA_ENTRE_LINHAS_S]

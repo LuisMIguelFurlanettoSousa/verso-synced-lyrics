@@ -10,6 +10,7 @@ import logging
 import os
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -19,6 +20,7 @@ log = logging.getLogger(__name__)
 
 URL_GOOGLE = "https://translate.googleapis.com/translate_a/single"
 LIMITE_CARACTERES = 4500
+ESPERA_ENTRE_LINHAS_S = 0.5
 VARIAVEIS_CLAUDE = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 
 TENTATIVAS = 2
@@ -67,14 +69,23 @@ def _em_blocos(linhas):
         yield bloco
 
 
-def _com_google(linhas, consultar):
+def _uma_por_uma(bloco, consultar, esperar):
+    """Dezenas de consultas seguidas parecem robô para o Google, então elas vão com calma."""
+    partes = []
+    for linha in bloco:
+        esperar(ESPERA_ENTRE_LINHAS_S)
+        partes.append(consultar(linha).strip())
+    return partes
+
+
+def _com_google(linhas, consultar, esperar):
     """Manda as linhas juntas, para dar contexto. Se a separação se perder, traduz uma por uma."""
     traducoes = []
     try:
         for bloco in _em_blocos(linhas):
             partes = [parte.strip() for parte in consultar("\n".join(bloco)).split("\n")]
             if len(partes) != len(bloco):
-                partes = [consultar(linha).strip() for linha in bloco]
+                partes = _uma_por_uma(bloco, consultar, esperar)
             traducoes += partes
     except (OSError, json.JSONDecodeError) as erro:
         raise ErroTraducao(str(erro)) from erro
@@ -133,7 +144,7 @@ def _com_claude(linhas, unicas, artista, musica, executar):
 
 
 def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consultar_google, ambiente=os.environ,
-             local=traduzir_local):
+             local=traduzir_local, esperar=time.sleep):
     """Uma tradução por linha. Refrão repetido recebe a mesma tradução, e vocalização fica vazia."""
     unicas = {}
     for linha in linhas:
@@ -150,7 +161,7 @@ def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consult
             log.warning("o Claude não traduziu (%s); usando o Google Tradutor", str(erro)[:200])
     if traducoes is None:
         try:
-            traducoes = _com_google(list(unicas.values()), consultar)
+            traducoes = _com_google(list(unicas.values()), consultar, esperar)
         except ErroTraducao as erro:
             log.warning("o Google não traduziu (%s); usando o tradutor local", str(erro)[:200])
             traducoes = local(list(unicas.values()))
