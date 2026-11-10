@@ -28,7 +28,7 @@ TAMANHO_SLUG = 80
 FORMATO_MUSICA = 2
 LIMITE_RECENTES = 5
 
-log =logging.getLogger(__name__)
+log = logging.getLogger(__name__)
 
 
 class ArquivoGrande(Exception):
