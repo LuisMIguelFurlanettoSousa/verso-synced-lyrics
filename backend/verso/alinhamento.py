@@ -9,6 +9,8 @@ SIMILARIDADE_MINIMA = 0.8
 COBERTURA_MINIMA = 0.5
 ALINHAMENTO_MINIMO = 0.6
 SOBREPOSICAO_MINIMA = 0.5
+VAO_ENTRE_PALAVRAS_S = 3.0
+FRACAO_DO_TRECHO_PRINCIPAL = 2 / 3
 
 
 @lru_cache(maxsize=None)
@@ -127,6 +129,30 @@ def palavras_de_exibicao(linha, tempos):
     return saida
 
 
+def sem_palavras_soltas(medido):
+    """Tira da linha a palavra que o alinhamento forçado jogou para longe do resto.
+
+    Sem isso, a linha começa nessa palavra e fica na tela durante o trecho sem voz.
+    Uma pausa de verdade deixa dois trechos parecidos, e aí a linha continua como está.
+    """
+    if not medido:
+        return medido
+    tempos = medido["palavras"]
+    trechos, ultimo_fim = [], None
+    for i, tempo in enumerate(tempos):
+        if not tempo:
+            continue
+        if ultimo_fim is None or tempo[0] - ultimo_fim > VAO_ENTRE_PALAVRAS_S:
+            trechos.append([])
+        trechos[-1].append(i)
+        ultimo_fim = tempo[1]
+    principal = max(trechos, key=len)
+    if len(trechos) == 1 or len(principal) < FRACAO_DO_TRECHO_PRINCIPAL * sum(map(len, trechos)):
+        return medido
+    return {"ini": tempos[principal[0]][0], "fim": tempos[principal[-1]][1],
+            "palavras": [tempo if i in principal else None for i, tempo in enumerate(tempos)]}
+
+
 def _medidos_cabem(medidos, piso, teto):
     """Os tempos medidos só valem se todos existirem, em ordem e dentro do vão."""
     cursor = piso
@@ -179,6 +205,7 @@ def montar_linhas(linhas, ouvidas, precisos, duracao):
 
     "palavras" foi confirmada pelo Whisper; "estimada" não foi, e o tempo pode ser menos preciso.
     """
+    precisos = [sem_palavras_soltas(medido) for medido in precisos]
     alinhadas = aplicar_tempos_precisos(alinhar_linhas(linhas, ouvidas), precisos)
     saida = []
     for linha, alinhada, medido in zip(linhas, alinhadas, precisos):

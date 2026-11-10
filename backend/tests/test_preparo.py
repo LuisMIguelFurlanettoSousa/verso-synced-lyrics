@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 
 from verso.alinhamento import palavras_de_exibicao
-from verso.preparo import ArquivoGrande, Preparos, Servicos, analisar_real
+from verso.preparo import FORMATO_MUSICA, ArquivoGrande, Preparos, Servicos, analisar_real
 from verso.traducao import ErroTraducao
 from verso.youtube import AudioNaoEncontrado
 
@@ -338,7 +338,7 @@ def test_musica_salva_no_formato_antigo_ganha_tempo_por_palavra_sem_refazer_a_an
     assert linha["palavras"][0] == {"texto": "tres", "ini": 5.0, "fim": 5.5}
     assert linha["pt"] == "três quatro"
     servicos.analisar.assert_called_once()
-    assert json.loads(arquivo.read_text(encoding="utf-8"))["formato"] == 2
+    assert json.loads(arquivo.read_text(encoding="utf-8"))["formato"] == FORMATO_MUSICA
 
 
 def musica_pronta(preparos, nome, instante, artista="A", id_=None):

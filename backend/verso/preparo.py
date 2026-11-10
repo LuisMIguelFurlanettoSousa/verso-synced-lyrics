@@ -25,7 +25,7 @@ ENVIO_VALIDO = re.compile(r"^[a-f0-9]{32}$")
 LIMITE_ENVIO = 50 * 1024 * 1024
 TAMANHO_BLOCO = 1024 * 1024
 TAMANHO_SLUG = 80
-FORMATO_MUSICA = 2
+FORMATO_MUSICA = 3
 LIMITE_RECENTES = 5
 
 log = logging.getLogger(__name__)

@@ -1,4 +1,4 @@
-from verso.alinhamento import agrupar_por_linha, montar_linhas, palavras_de_exibicao, proporcao_alinhada
+from verso.alinhamento import agrupar_por_linha, montar_linhas, palavras_de_exibicao, proporcao_alinhada, sem_palavras_soltas
 
 
 def preciso(*tempos):
@@ -172,3 +172,68 @@ def test_letra_so_de_vocalizacao_tem_proporcao_zero():
 
     # Ação e Validação
     assert proporcao_alinhada(linhas) == 0.0
+
+
+def test_palavra_jogada_para_longe_sai_da_linha():
+    # Cenário: a primeira palavra foi parar 17 s antes do resto, no meio de um instrumental
+    medido = preciso((122.3, 122.5), (139.8, 140.0), (140.1, 140.4), (140.6, 141.0))
+
+    # Ação
+    limpo = sem_palavras_soltas(medido)
+
+    # Validação
+    assert limpo == {"ini": 139.8, "fim": 141.0, "palavras": [None, [139.8, 140.0], [140.1, 140.4], [140.6, 141.0]]}
+
+
+def test_palavra_jogada_para_longe_no_fim_da_linha_tambem_sai():
+    # Cenário
+    medido = preciso((10.0, 10.5), (10.6, 11.0), (11.1, 11.5), (30.0, 30.5))
+
+    # Ação
+    limpo = sem_palavras_soltas(medido)
+
+    # Validação
+    assert limpo == {"ini": 10.0, "fim": 11.5, "palavras": [[10.0, 10.5], [10.6, 11.0], [11.1, 11.5], None]}
+
+
+def test_pausa_de_verdade_no_meio_da_linha_continua_como_esta():
+    # Cenário: metade da linha de cada lado do vão
+    medido = preciso((1.0, 1.5), (1.6, 2.0), (8.0, 8.5), (8.6, 9.0))
+
+    # Ação
+    limpo = sem_palavras_soltas(medido)
+
+    # Validação
+    assert limpo == medido
+
+
+def test_vao_curto_entre_palavras_nao_muda_a_linha():
+    # Cenário: 2,5 s entre as palavras é pausa normal de canto
+    medido = preciso((1.0, 1.5), (4.0, 4.5), (4.6, 5.0), (5.1, 5.5))
+
+    # Ação
+    limpo = sem_palavras_soltas(medido)
+
+    # Validação
+    assert limpo == medido
+
+
+def test_linha_sem_medida_continua_sem_medida():
+    # Cenário e Ação
+    limpo = sem_palavras_soltas(None)
+
+    # Validação
+    assert limpo is None
+
+
+def test_linha_montada_comeca_onde_o_canto_comeca():
+    # Cenário
+    ouvidas = ouvidas_de(("after", 139.8, 140.0), ("nine", 140.1, 140.4), ("days", 140.6, 141.0))
+    precisos = [preciso((122.3, 122.5), (139.8, 140.0), (140.1, 140.4), (140.6, 141.0))]
+
+    # Ação
+    [linha] = montar_linhas(["And after nine days"], ouvidas, precisos, 200.0)
+
+    # Validação
+    assert (linha["ini"], linha["fim"]) == (139.8, 141.0)
+    assert linha["palavras"][0] == {"texto": "And", "ini": 139.8, "fim": 139.8}
