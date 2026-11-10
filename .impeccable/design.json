@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-09T21:13:00-03:00",
+  "title": "Design System: Verso",
+  "extensions": {
+    "colorMeta": {
+      "main": {
+        "role": "primary",
+        "displayName": "Destaque",
+        "description": "ícone da marca, opção ligada na barra de configuração, etapa atual do preparo, barra de progresso, chamada do painel de soltar sob o ponteiro, fundo desse painel durante o arraste, anel de foco e seleção de texto.",
+        "cssVar": "--main-color",
+        "themeKey": "main",
+        "tonalRamp": [
+          "oklch(15% 0.1594 91.3)",
+          "oklch(26% 0.1594 91.3)",
+          "oklch(38% 0.1594 91.3)",
+          "oklch(49% 0.1594 91.3)",
+          "oklch(61% 0.1594 91.3)",
+          "oklch(72% 0.1594 91.3)",
+          "oklch(84% 0.1594 91.3)",
+          "oklch(95% 0.1594 91.3)"
+        ]
+      },
+      "caret": {
+        "role": "primary",
+        "displayName": "Cursor",
+        "description": "cursor da frase e cursor de digitação dos campos. Em 95 dos 187 temas ele difere de `main`, então segue como papel próprio mesmo onde os dois coincidem.",
+        "cssVar": "--caret-color",
+        "themeKey": "caret",
+        "tonalRamp": [
+          "oklch(15% 0.1594 91.3)",
+          "oklch(26% 0.1594 91.3)",
+          "oklch(38% 0.1594 91.3)",
+          "oklch(49% 0.1594 91.3)",
+          "oklch(61% 0.1594 91.3)",
+          "oklch(72% 0.1594 91.3)",
+          "oklch(84% 0.1594 91.3)",
+          "oklch(95% 0.1594 91.3)"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Erro",
+        "description": "aviso na tela de entrada e frase da tela de erro. Não aparece em nenhum outro lugar.",
+        "cssVar": "--error-color",
+        "themeKey": "error",
+        "tonalRamp": [
+          "oklch(15% 0.1659 18.2)",
+          "oklch(26% 0.1659 18.2)",
+          "oklch(38% 0.1659 18.2)",
+          "oklch(49% 0.1659 18.2)",
+          "oklch(61% 0.1659 18.2)",
+          "oklch(72% 0.1659 18.2)",
+          "oklch(84% 0.1659 18.2)",
+          "oklch(95% 0.1659 18.2)"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Fundo",
+        "description": "página e paleta de temas. Vira cor de texto sobre teclas e blocos invertidos. A meta `theme-color` acompanha este papel.",
+        "cssVar": "--bg-color",
+        "themeKey": "bg",
+        "tonalRamp": [
+          "oklch(15% 0.0060 258.4)",
+          "oklch(26% 0.0060 258.4)",
+          "oklch(38% 0.0060 258.4)",
+          "oklch(49% 0.0060 258.4)",
+          "oklch(61% 0.0060 258.4)",
+          "oklch(72% 0.0060 258.4)",
+          "oklch(84% 0.0060 258.4)",
+          "oklch(95% 0.0060 258.4)"
+        ]
+      },
+      "subAlt": {
+        "role": "neutral",
+        "displayName": "Superfície",
+        "description": "painéis, campos, botões, barra de configuração, listas, trilha do progresso e anel da paleta.",
+        "cssVar": "--sub-alt-color",
+        "themeKey": "subAlt",
+        "tonalRamp": [
+          "oklch(15% 0.0061 258.4)",
+          "oklch(26% 0.0061 258.4)",
+          "oklch(38% 0.0061 258.4)",
+          "oklch(49% 0.0061 258.4)",
+          "oklch(61% 0.0061 258.4)",
+          "oklch(72% 0.0061 258.4)",
+          "oklch(84% 0.0061 258.4)",
+          "oklch(95% 0.0061 258.4)"
+        ]
+      },
+      "sub": {
+        "role": "neutral",
+        "displayName": "Apagado",
+        "description": "letras ainda não cantadas, rótulos em repouso, placeholder, dicas do rodapé, fundo das teclas, nota de trecho instrumental e barras de rolagem.",
+        "cssVar": "--sub-color",
+        "themeKey": "sub",
+        "tonalRamp": [
+          "oklch(15% 0.0053 258.3)",
+          "oklch(26% 0.0053 258.3)",
+          "oklch(38% 0.0053 258.3)",
+          "oklch(49% 0.0053 258.3)",
+          "oklch(61% 0.0053 258.3)",
+          "oklch(72% 0.0053 258.3)",
+          "oklch(84% 0.0053 258.3)",
+          "oklch(95% 0.0053 258.3)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "description": "letra já cantada, chamadas, frases de estado, texto digitado e fundo dos blocos invertidos. A tradução usa este papel a 72% de opacidade.",
+        "cssVar": "--text-color",
+        "themeKey": "text",
+        "tonalRamp": [
+          "oklch(15% 0.0150 102.5)",
+          "oklch(26% 0.0150 102.5)",
+          "oklch(38% 0.0150 102.5)",
+          "oklch(49% 0.0150 102.5)",
+          "oklch(61% 0.0150 102.5)",
+          "oklch(72% 0.0150 102.5)",
+          "oklch(84% 0.0150 102.5)",
+          "oklch(95% 0.0150 102.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "brand": {
+        "displayName": "Marca",
+        "purpose": "A palavra verso no topo, e nada mais."
+      },
+      "display": {
+        "displayName": "Frase",
+        "purpose": "A frase em inglês durante a sessão."
+      },
+      "headline": {
+        "displayName": "Frase de tela",
+        "purpose": "Frases de estado, título da música pronta e mensagem de erro."
+      },
+      "title": {
+        "displayName": "Chamada",
+        "purpose": "Chamada do painel de soltar."
+      },
+      "translation": {
+        "displayName": "Tradução",
+        "purpose": "Tradução da frase, em text a 72% de opacidade."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Campos, botões, listas e texto de apoio."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Barra de configuração e etapas do preparo."
+      },
+      "label-sm": {
+        "displayName": "Rótulo pequeno",
+        "purpose": "Rodapé e lista de temas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "anel-paleta",
+        "value": "0 0 0 0.2em var(--sub-alt-color)",
+        "purpose": "Contorno da caixa de temas sobre a página. É a única sombra do sistema e não tem deslocamento nem desfoque."
+      }
+    ],
+    "motion": [
+      {
+        "name": "curva",
+        "value": "125ms ease",
+        "purpose": "Mudanças de estado, troca de tema e entrada e saída do modo foco. Variável --curva."
+      },
+      {
+        "name": "letra-acende",
+        "value": "60ms linear",
+        "purpose": "Cor da letra ao ser cantada."
+      },
+      {
+        "name": "cursor-desliza",
+        "value": "transform 90ms linear",
+        "purpose": "Deslocamento do cursor entre as letras. A primeira posição de cada frase é um salto sem animação."
+      },
+      {
+        "name": "cursor-pausado",
+        "value": "1s infinite, opacidade 1 a 0 a 1",
+        "purpose": "O cursor pisca enquanto a música está pausada."
+      },
+      {
+        "name": "barra-preparo",
+        "value": "1.4s ease-in-out infinite alternate",
+        "purpose": "Trecho de 30% indo e voltando na barra indeterminada do preparo."
+      },
+      {
+        "name": "foco-inicio",
+        "value": "4000ms",
+        "purpose": "Espera até apagar topo e rodapé no início da sessão."
+      },
+      {
+        "name": "foco-movimento",
+        "value": "2500ms",
+        "purpose": "Espera até apagar topo e rodapé depois do último movimento do ponteiro."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "largura-compacta",
+        "value": "640px",
+        "purpose": "max-width: empilha as linhas da lista de candidatos e aumenta a reserva da tradução."
+      },
+      {
+        "name": "altura-curta",
+        "value": "560px",
+        "purpose": "max-height: reduz o painel de soltar para 6rem."
+      },
+      {
+        "name": "ponteiro-grosso",
+        "value": "(pointer: coarse)",
+        "purpose": "Dicas clicáveis com 44px e sem o atalho de temas."
+      },
+      {
+        "name": "movimento-reduzido",
+        "value": "(prefers-reduced-motion: reduce)",
+        "purpose": "Sem transições e sem laços de animação."
+      }
+    ],
+    "temas": {
+      "fonte": "web/public/temas.json",
+      "total": 187,
+      "padrao": "serika_dark",
+      "papeis": {
+        "bg": "--bg-color",
+        "main": "--main-color",
+        "caret": "--caret-color",
+        "sub": "--sub-color",
+        "subAlt": "--sub-alt-color",
+        "text": "--text-color",
+        "error": "--error-color"
+      },
+      "nota": "Os hex do frontmatter e as rampas tonais descrevem só o tema padrão. Em tempo de execução, cada papel é lido pela variável CSS correspondente."
+    }
+  },
+  "components": [
+    {
+      "name": "Frase cantada",
+      "kind": "custom",
+      "refersTo": "letter-sung",
+      "description": "A frase em inglês acende letra por letra com o cursor no tempo da voz; a tradução fica logo abaixo.",
+      "html": "<div class=\"ds-frase\"><div class=\"ds-en\" lang=\"en\"><span class=\"ds-letra ds-acesa\">This is </span><span class=\"ds-cursor\"></span><span class=\"ds-letra\">a made-up verse</span></div><p class=\"ds-pt\">Este é um verso inventado</p></div>",
+      "css": ".ds-frase{display:flex;flex-direction:column;gap:.75rem;font-family:var(--fonte)} .ds-en{font-size:var(--tam-frase);line-height:1.4} .ds-letra{color:var(--sub-color);transition:color 60ms linear} .ds-acesa{color:var(--text-color)} .ds-cursor{display:inline-block;width:.09em;height:1.2em;margin-right:-.09em;vertical-align:-.25em;border-radius:var(--raio);background:var(--caret-color);animation:ds-piscar 1s infinite} @keyframes ds-piscar{0%,100%{opacity:1}50%{opacity:0}} .ds-pt{margin:0;color:var(--text-color);font-size:clamp(1rem,.9rem + .4vw,1.25rem);line-height:1.4;opacity:.72} @media (prefers-reduced-motion:reduce){.ds-letra{transition:none}.ds-cursor{animation:none}}"
+    },
+    {
+      "name": "Marca Verso",
+      "kind": "custom",
+      "description": "Ícone traçado em main ao lado da palavra verso em Lexend Deca. Marca própria do produto.",
+      "html": "<div class=\"ds-marca\"><svg viewBox=\"0 0 40 28\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"1.5\" width=\"37\" height=\"25\" rx=\"6\"></rect><path d=\"M9 10h13M26 10h5M9 18h7\"></path><path d=\"M20.5 15v6\"></path></svg><span class=\"ds-marca-nome\">verso</span></div>",
+      "css": ".ds-marca{display:flex;align-items:center;gap:.6rem;color:var(--main-color)} .ds-marca svg{width:2.5rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round} .ds-marca-nome{color:var(--text-color);font-family:\"Lexend Deca\",var(--fonte);font-size:2rem;font-weight:400;line-height:1;letter-spacing:-.02em}"
+    },
+    {
+      "name": "Painel de soltar",
+      "kind": "card",
+      "refersTo": "drop-panel",
+      "description": "Área principal da entrada, para arrastar o MP3. A chamada passa a main sob o ponteiro.",
+      "html": "<label class=\"ds-soltar\" tabindex=\"0\"><svg class=\"ds-icone-grande\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 16V5M7.5 9.5 12 5l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"></path></svg><span>arraste aqui o MP3 da música</span></label>",
+      "css": ".ds-soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;min-height:clamp(9rem,28dvh,15rem);padding:1.5rem;border-radius:var(--raio);background:var(--sub-alt-color);color:var(--text-color);font-family:var(--fonte);font-size:clamp(1.1rem,1rem + .6vw,1.5rem);text-align:center;cursor:pointer;transition:color var(--curva),background-color var(--curva)} .ds-soltar:hover{color:var(--main-color)} .ds-soltar:focus-visible{outline:.1em solid var(--main-color);outline-offset:.2em} .ds-soltar:active{background:var(--main-color);color:var(--bg-color)} .ds-icone-grande{width:2rem;height:2rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Campo de busca",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo sem borda sobre subAlt; a lupa acende quando o campo recebe foco.",
+      "html": "<form class=\"ds-campo\"><svg class=\"ds-icone\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"></circle><path d=\"m20 20-4.8-4.8\"></path></svg><input type=\"text\" placeholder=\"ou digite o nome da música\" aria-label=\"Nome da música\"></form>",
+      "css": ".ds-icone{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round} .ds-campo{display:flex;align-items:center;gap:.75rem;padding-inline:1rem;border-radius:var(--raio);background:var(--sub-alt-color);color:var(--sub-color);font-family:var(--fonte)} .ds-campo:focus-within{color:var(--text-color)} .ds-campo input{width:100%;padding-block:.8rem;border:0;outline:0;background:none;color:var(--text-color);font:inherit;caret-color:var(--caret-color)} .ds-campo input::placeholder{color:var(--sub-color);opacity:1}"
+    },
+    {
+      "name": "Botão",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Ação textual em minúsculas sobre subAlt, que inverte sob o ponteiro.",
+      "html": "<button class=\"ds-botao\" type=\"button\">começar</button>",
+      "css": ".ds-botao{padding:.55rem 1.25rem;border:0;border-radius:var(--raio);background:var(--sub-alt-color);color:var(--text-color);font-family:var(--fonte);font-size:1rem;cursor:pointer;transition:color var(--curva),background-color var(--curva)} .ds-botao:hover{background:var(--text-color);color:var(--bg-color)} .ds-botao:focus-visible{outline:.1em solid var(--main-color);outline-offset:.2em}"
+    },
+    {
+      "name": "Botão de texto",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Controle discreto sem fundo, usado no nome do tema no rodapé.",
+      "html": "<button class=\"ds-botao-texto\" type=\"button\"><svg class=\"ds-icone\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2.2-2 0-1.3-1-1.7-1-2.9 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z\"></path><circle cx=\"7.5\" cy=\"11\" r=\"1\"></circle><circle cx=\"11\" cy=\"7.5\" r=\"1\"></circle><circle cx=\"15.5\" cy=\"8.5\" r=\"1\"></circle></svg><span>serika dark</span></button>",
+      "css": ".ds-icone{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round} .ds-botao-texto{display:inline-flex;align-items:center;gap:.5em;padding:0;border:0;background:none;color:var(--sub-color);font-family:var(--fonte);font-size:.75rem;cursor:pointer;transition:color var(--curva)} .ds-botao-texto:hover{color:var(--text-color)} .ds-botao-texto:focus-visible{outline:.1em solid var(--main-color);outline-offset:.2em}"
+    },
+    {
+      "name": "Barra de configuração",
+      "kind": "nav",
+      "refersTo": "config-bar",
+      "description": "Cápsula centralizada com a ordem entre inglês e tradução; a opção ligada fica em main.",
+      "html": "<div class=\"ds-config\" role=\"group\" aria-label=\"Ordem das frases\"><button type=\"button\" aria-pressed=\"true\">inglês em cima</button><button type=\"button\" aria-pressed=\"false\">tradução em cima</button></div>",
+      "css": ".ds-config{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.25rem;padding:.55rem 1.25rem;border-radius:var(--raio);background:var(--sub-alt-color);color:var(--sub-color);font-family:var(--fonte);font-size:.8rem} .ds-config button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:color var(--curva)} .ds-config button:hover{color:var(--text-color)} .ds-config button[aria-pressed=\"true\"]{color:var(--main-color)} .ds-config button:focus-visible{outline:.1em solid var(--main-color);outline-offset:.2em}"
+    },
+    {
+      "name": "Tecla de atalho",
+      "kind": "chip",
+      "refersTo": "key",
+      "description": "Bloco pequeno em sub, sempre no formato tecla - ação, no rodapé.",
+      "html": "<span class=\"ds-dica\"><kbd class=\"ds-tecla\">espaço</kbd> - pausa</span>",
+      "css": ".ds-dica{display:inline-flex;align-items:center;gap:.35em;color:var(--sub-color);font-family:var(--fonte);font-size:.75rem;transition:color var(--curva)} .ds-dica:hover{color:var(--text-color)} .ds-tecla{padding:.1em .45em;border-radius:.25rem;background:var(--sub-color);color:var(--bg-color);font-family:inherit;font-size:.85em}"
+    },
+    {
+      "name": "Lista de candidatos",
+      "kind": "custom",
+      "refersTo": "list-item",
+      "description": "Confirmação da música: linhas em sub sobre subAlt, com a escolhida invertida.",
+      "html": "<ol class=\"ds-lista\"><li><button type=\"button\" aria-selected=\"true\" lang=\"en\"><span>Made-up Song</span><span>Fictional Artist</span></button></li><li><button type=\"button\" aria-selected=\"false\" lang=\"en\"><span>Made-up Song (Live)</span><span>Fictional Artist</span></button></li></ol>",
+      "css": ".ds-lista{overflow:hidden;margin:0;padding:0;list-style:none;border-radius:var(--raio);background:var(--sub-alt-color);font-family:var(--fonte)} .ds-lista button{display:flex;justify-content:space-between;gap:1.5rem;width:100%;padding:.7rem 1rem;border:0;background:none;color:var(--sub-color);font:inherit;text-align:left;cursor:pointer;transition:color var(--curva),background-color var(--curva)} .ds-lista button:hover{color:var(--text-color)} .ds-lista button[aria-selected=\"true\"]{background:var(--text-color);color:var(--bg-color)} .ds-lista button:focus-visible{outline:.1em solid var(--main-color);outline-offset:-.1em}"
+    },
+    {
+      "name": "Paleta de temas",
+      "kind": "custom",
+      "refersTo": "palette",
+      "description": "Caixa com busca e prévia ao vivo dos 187 temas. As amostras usam as cores de cada tema, inline.",
+      "html": "<div class=\"ds-paleta\" role=\"dialog\" aria-label=\"Temas\"><div class=\"ds-paleta-busca\"><svg class=\"ds-icone\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"></circle><path d=\"m20 20-4.8-4.8\"></path></svg><input type=\"text\" placeholder=\"buscar tema...\" aria-label=\"Buscar tema\"></div><ul class=\"ds-paleta-lista\" role=\"listbox\"><li class=\"ds-paleta-linha\" aria-selected=\"false\"><span class=\"ds-paleta-marca\"></span><span class=\"ds-paleta-nome\">rose pine</span><span class=\"ds-bolhas\" style=\"background:#1f1d27\"><i style=\"background:#9ccfd8\"></i><i style=\"background:#c4a7e7\"></i><i style=\"background:#e0def4\"></i></span></li><li class=\"ds-paleta-linha\" aria-selected=\"false\"><span class=\"ds-paleta-marca\"></span><span class=\"ds-paleta-nome\">serika</span><span class=\"ds-bolhas\" style=\"background:#e1e1e3\"><i style=\"background:#e2b714\"></i><i style=\"background:#aaaeb3\"></i><i style=\"background:#323437\"></i></span></li><li class=\"ds-paleta-linha\" aria-selected=\"true\"><span class=\"ds-paleta-marca\"><svg class=\"ds-icone\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 13 4.5 4.5L19 7\"></path></svg></span><span class=\"ds-paleta-nome\">serika dark</span><span class=\"ds-bolhas\" style=\"background:#323437\"><i style=\"background:#e2b714\"></i><i style=\"background:#646669\"></i><i style=\"background:#d1d0c5\"></i></span></li></ul></div>",
+      "css": ".ds-icone{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round} .ds-paleta{width:min(600px,calc(100vw - 2rem));overflow:hidden;border-radius:1rem;background:var(--bg-color);box-shadow:0 0 0 .2em var(--sub-alt-color);color:var(--text-color);font-family:var(--fonte)} .ds-paleta-busca{display:flex;align-items:center;gap:.75rem;padding-inline:1rem;color:var(--sub-color)} .ds-paleta-busca input{width:100%;padding-block:1rem;border:0;outline:0;background:none;color:var(--text-color);font:inherit;caret-color:var(--caret-color)} .ds-paleta-busca input::placeholder{color:var(--sub-color);opacity:1} .ds-paleta-lista{margin:0;padding:0;list-style:none;font-size:.75rem} .ds-paleta-linha{display:flex;align-items:center;gap:.75rem;padding:.3rem 1rem;color:var(--sub-color);cursor:pointer} .ds-paleta-linha:hover,.ds-paleta-linha[aria-selected=\"true\"]{background:var(--text-color);color:var(--bg-color)} .ds-paleta-marca{flex:none;width:1rem;height:1rem} .ds-paleta-nome{flex:1} .ds-bolhas{display:inline-flex;flex:none;gap:.25rem;padding:.2rem;border-radius:1rem} .ds-bolhas i{width:.75rem;height:.75rem;border-radius:50%}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O cantor digita",
+    "overview": "**Creative North Star: \"O cantor digita\"**\n\nO mundo visual do Verso foi fixado pelo usuário em 2026-11-09: estilo e temas do Monkeytype, seguidos de propósito. Essa direção substituiu a anterior, chamada Sessão legendada, e não saiu de uma lista de opções, então uma tela nova entra neste mundo em vez de propor outro. O nome Verso e a marca são próprios, e a interface não mostra nome nem logotipo do site de referência.\n\nA tela usa a forma de um teste de digitação e troca quem digita. Letras apagadas acendem uma a uma, o cursor anda no tempo medido na voz da gravação e, durante a reprodução, topo e rodapé somem até sobrar a frase. A densidade é baixa porque a pessoa olha de relance, por longos períodos, para a mesma música ouvida umas 10 vezes. O usuário pediu uma tela minimalista e amigável, confortável para longas sessões.\n\nAs cores são papéis. Sete variáveis CSS recebem os valores de 187 temas trocáveis, com serika dark como padrão, e nenhuma decisão deste documento vale para um tema só. A recusa visual confirmada é a tela de letras de streaming, com fundo colorido e letra rolando.",
+    "keyCharacteristics": [
+      "Sete papéis de cor trocados em tempo real; o CSS não tem outra cor literal além dos padrões em `:root` e de `transparent`.",
+      "Roboto Mono em peso 400 em todo o texto; Lexend Deca só na palavra \"verso\".",
+      "Profundidade tonal: painéis `subAlt` sobre `bg`, sem bordas e sem sombra projetada.",
+      "Um cursor fino anda letra por letra, no tempo da voz.",
+      "Modo foco: topo, rodapé e ponteiro somem enquanto a música toca.",
+      "Uso guiado por teclado, com as teclas da tela atual no rodapé."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Papel",
+        "body": "Toda cor aponta para uma das sete variáveis. Um hex novo no CSS quebra 186 temas de uma vez.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Inversão",
+        "body": "Item selecionado e botão sob o ponteiro ganham fundo text e letra bg. Entre os painéis, o fundo main fica reservado ao arraste de arquivo.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Apagado",
+        "body": "sub guarda o que ainda não aconteceu e o que pode ser ignorado sem perder o caminho. O que a pessoa precisa ler para seguir, como a chamada do painel e as frases de estado, vai em text.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Peso Único",
+        "body": "Todo texto usa peso 400, inclusive os títulos semânticos. A hierarquia vem de tamanho e cor.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra das Minúsculas",
+        "body": "Rótulos, botões, etapas e frases de estado ficam em minúsculas (\"começar\", \"não é essa\", \"lendo o arquivo\"). Mensagem de erro é frase completa, com maiúscula inicial e ponto (\"Não achei essa música.\").",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Plano",
+        "body": "Painéis ficam no plano da página, sem sombra e sem borda. Só a paleta de temas se destaca, e por um anel.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Faça** cada cor nova usar `var(--bg-color)`, `var(--main-color)`, `var(--caret-color)`, `var(--sub-color)`, `var(--sub-alt-color)`, `var(--text-color)` ou `var(--error-color)`.",
+      "**Faça** o teste de toda tela nova em um tema claro e em um escuro.",
+      "**Faça** a letra cantada em `text` e o cursor em `caret`, deixando `main` para os controles.",
+      "**Faça** a seleção por inversão, com fundo `text` e letra `bg`.",
+      "**Faça** painéis em `subAlt`, com cantos de `0.5rem` (`--raio`).",
+      "**Faça** a frase reservar sua altura antes de o texto chegar, para que ela comece sempre no mesmo lugar.",
+      "**Faça** o modo foco apagar topo e rodapé por opacidade, sem deslocar a frase.",
+      "**Faça** ícones em SVG traçado com `currentColor`."
+    ],
+    "donts": [
+      "**Não** escreva cor literal no CSS. Os padrões em `:root` e `transparent` são as únicas exceções do build.",
+      "**Não** mostre nome nem logotipo do Monkeytype. A interface se chama Verso e a marca é própria.",
+      "**Não** faça tela de letras de streaming, com fundo colorido e letra rolando.",
+      "**Não** acrescente elementos ao palco da sessão. Ele mostra a frase com a tradução ou, nos trechos instrumentais, a nota.",
+      "**Não** mostre cursor em linha sem tempo medido por palavra.",
+      "**Não** escureça o fundo ao abrir a paleta de temas.",
+      "**Não** dê sombra projetada ou borda a painéis.",
+      "**Não** use Lexend Deca fora da palavra \"verso\".",
+      "**Não** use peso de fonte diferente de 400."
+    ]
+  }
+}
