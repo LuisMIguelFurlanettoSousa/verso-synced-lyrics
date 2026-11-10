@@ -25,6 +25,16 @@ function aplicar(vars: Record<string, string>): void {
   corTema.content = vars["--bg-color"];
 }
 
+function iconeDeAtual(): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icone");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  const traco = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  traco.setAttribute("d", "m5 13 4.500 4.500L19 7");
+  svg.append(traco);
+  return svg;
+}
+
 function linhaDoTema(tema: Tema, i: number): HTMLLIElement {
   const linha = document.createElement("li");
   linha.role = "option";
@@ -46,7 +56,7 @@ function linhaDoTema(tema: Tema, i: number): HTMLLIElement {
 
   const marca = document.createElement("span");
   marca.className = "tema-marca";
-  marca.dataset.atual = tema.nome === (salvo?.nome ?? "serika_dark") ? "sim" : "nao";
+  if (tema.nome === (salvo?.nome ?? "serika_dark")) marca.append(iconeDeAtual());
 
   linha.append(marca, nome, bolhas);
   return linha;

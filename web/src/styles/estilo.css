@@ -630,14 +630,9 @@ body[data-estado="sessao"] [data-dica="sessao"] {
   flex: none;
 }
 
-.tema-marca[data-atual="sim"]::before {
-  content: "";
-  display: block;
-  width: 0.35rem;
-  height: 0.7rem;
-  border: solid currentColor;
-  border-width: 0 0.13rem 0.13rem 0;
-  transform: translate(0.3rem, 0) rotate(45deg);
+body:has(.paleta[open]) .teclas,
+body:has(.paleta[open]) .topo .config {
+  visibility: hidden;
 }
 
 .tema-nome {
@@ -668,6 +663,10 @@ body[data-estado="sessao"] [data-dica="sessao"] {
   .lista button {
     flex-direction: column;
     gap: 0.1rem;
+  }
+
+  .pt {
+    min-height: 4.2em;
   }
 }
 
