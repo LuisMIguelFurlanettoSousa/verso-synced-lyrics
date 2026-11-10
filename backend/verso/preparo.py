@@ -174,7 +174,7 @@ class Preparos:
         achadas = {}
         for pasta in sorted(prontas, key=_ultima_vez, reverse=True):
             dados = _ler_json(pasta / "musica.json")
-            achadas.setdefault((dados["artista"], dados["musica"]),
+            achadas.setdefault((normalizar(dados["artista"]), normalizar(dados["musica"])),
                                {"id": dados["id"], "artista": dados["artista"], "musica": dados["musica"]})
             if len(achadas) == LIMITE_RECENTES:
                 break

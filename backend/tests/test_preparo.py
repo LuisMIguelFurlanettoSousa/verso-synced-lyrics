@@ -426,3 +426,16 @@ def test_marcar_tocada_recusa_id_invalido_ou_desconhecido(tmp_path, servicos, id
     # Validação
     assert marcou is False
     assert list(preparos.musicas.iterdir()) == []
+
+
+def test_recentes_junta_versoes_com_grafia_diferente(tmp_path, servicos):
+    # Cenário: um registro usa apóstrofo reto e o outro, curvo
+    preparos = novo(tmp_path, servicos)
+    musica_pronta(preparos, "Don't Stop", 100, id_="a-reto")
+    musica_pronta(preparos, "Don’t Stop", 200, id_="a-curvo")
+
+    # Ação
+    recentes = preparos.recentes()
+
+    # Validação
+    assert [m["id"] for m in recentes] == ["a-curvo"]
