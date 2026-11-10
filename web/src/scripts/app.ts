@@ -16,7 +16,6 @@ const MENSAGENS: Record<string, string> = {
   ALINHAMENTO_RUIM: "A letra não bateu com esse áudio. Pode ser outra versão da música.",
   ANALISE: "A análise do áudio falhou.",
   TRADUCAO: "A tradução falhou. A análise ficou salva, então tentar de novo é rápido.",
-  TRADUCAO_LOGIN: "Falta o token do Claude. Gere com claude setup-token, cole no arquivo .env e reinicie o Verso.",
   NAO_E_AUDIO: "Esse arquivo não parece ser uma música.",
   ARQUIVO_GRANDE: "Esse arquivo passa de 50 MB.",
   SERVIDOR: "Não consegui falar com o servidor. Confira se o Verso está rodando.",

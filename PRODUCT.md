@@ -20,7 +20,7 @@ Tirar o trabalho de acompanhar a letra. Hoje a pessoa abre o letras.mus.br e vai
 
 ## Positioning
 
-O tempo de cada palavra é medido na voz da própria gravação, em vez de confiar em marcações de terceiros, que vieram erradas nos testes. A tradução é feita lendo a música inteira antes de cada linha, então segue o sentido e não a palavra solta.
+O tempo de cada palavra é medido na voz da própria gravação, em vez de confiar em marcações de terceiros, que vieram erradas nos testes.
 
 ## Operating Context
 
@@ -38,6 +38,8 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Tela em português, músicas em inglês, tradução para português.
 - Linha cujo tempo não foi confirmado no áudio aparece no vão entre as vizinhas, sem preenchimento e sem cursor, porque não há medida por palavra.
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
+- Tradução sem configuração, pelo serviço gratuito do Google Tradutor. Com um token do Claude, ela segue o sentido da música inteira.
+- Em aberto: o serviço gratuito do Google não é oficial. Um site público precisa de uma API de tradução contratada.
 - Em aberto: as paletas de temas vêm do Monkeytype, que é GPL-3.0. Antes de publicar um site, decidir como atender à licença.
 
 ## Brand Commitments

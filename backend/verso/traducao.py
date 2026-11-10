@@ -1,11 +1,24 @@
-"""Traduz a letra pelo sentido da música, usando o Claude Code sem nenhuma ferramenta."""
+"""Traduz a letra para o português.
+
+Sem nenhuma configuração, usa o serviço gratuito do Google Tradutor, que não pede chave.
+Esse serviço não é oficial, então serve para uso local: um site público precisa de uma API contratada.
+Com um token do Claude no ambiente, a tradução considera o sentido da música inteira.
+"""
 import json
-import re
+import logging
+import os
 import subprocess
+import urllib.parse
+import urllib.request
 
 from verso.letra import chave_repeticao, eh_vocalizacao
 
-SEM_LOGIN = re.compile(r"not logged in|/login|invalid api key|authentication|unauthorized", re.I)
+log = logging.getLogger(__name__)
+
+URL_GOOGLE = "https://translate.googleapis.com/translate_a/single"
+LIMITE_CARACTERES = 4500
+VARIAVEIS_CLAUDE = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
+
 TENTATIVAS = 2
 TEMPO_LIMITE_S = 300
 ESQUEMA = json.dumps({"type": "object", "additionalProperties": False, "required": ["traducoes"],
@@ -23,8 +36,47 @@ class ErroTraducao(Exception):
     pass
 
 
-class ErroLogin(ErroTraducao):
-    """O CLI não tem token: tentar de novo não adianta até a pessoa configurar."""
+def interpretar_google(dados):
+    """A resposta traz uma lista de trechos, e o texto traduzido é o primeiro item de cada um."""
+    try:
+        return "".join(trecho[0] for trecho in dados[0] if trecho[0])
+    except (KeyError, IndexError, TypeError) as erro:
+        raise ErroTraducao("resposta inesperada do Google") from erro
+
+
+def consultar_google(texto):
+    consulta = urllib.parse.urlencode({"client": "gtx", "sl": "en", "tl": "pt", "dt": "t"})
+    pedido = urllib.request.Request(f"{URL_GOOGLE}?{consulta}", data=urllib.parse.urlencode({"q": texto}).encode(),
+                                    headers={"User-Agent": "verso/0.1"})
+    with urllib.request.urlopen(pedido, timeout=30) as resposta:
+        return interpretar_google(json.load(resposta))
+
+
+def _em_blocos(linhas):
+    """Agrupa as linhas sem passar do tamanho que o serviço aceita numa chamada."""
+    bloco, tamanho = [], 0
+    for linha in linhas:
+        if bloco and tamanho + len(linha) + 1 > LIMITE_CARACTERES:
+            yield bloco
+            bloco, tamanho = [], 0
+        bloco.append(linha)
+        tamanho += len(linha) + 1
+    if bloco:
+        yield bloco
+
+
+def _com_google(linhas, consultar):
+    """Manda as linhas juntas, para dar contexto. Se a separação se perder, traduz uma por uma."""
+    traducoes = []
+    try:
+        for bloco in _em_blocos(linhas):
+            partes = [parte.strip() for parte in consultar("\n".join(bloco)).split("\n")]
+            if len(partes) != len(bloco):
+                partes = [consultar(linha).strip() for linha in bloco]
+            traducoes += partes
+    except (OSError, json.JSONDecodeError) as erro:
+        raise ErroTraducao(str(erro)) from erro
+    return traducoes
 
 
 def _montar_prompt(linhas, unicas, artista, musica):
@@ -34,14 +86,13 @@ def _montar_prompt(linhas, unicas, artista, musica):
             f"Devolva em `traducoes` uma tradução para cada linha numerada, na mesma ordem:\n{numeradas}")
 
 
-def _pedir(prompt, quantas, executar):
+def _pedir_claude(prompt, quantas, executar):
     try:
         resultado = executar(COMANDO, input=prompt, capture_output=True, text=True, timeout=TEMPO_LIMITE_S)
     except (OSError, subprocess.TimeoutExpired) as erro:
         raise ErroTraducao(str(erro)) from erro
     if resultado.returncode:
-        detalhe = f"{resultado.stdout}\n{resultado.stderr}"
-        raise (ErroLogin if SEM_LOGIN.search(detalhe) else ErroTraducao)(detalhe.strip())
+        raise ErroTraducao(f"{resultado.stdout}\n{resultado.stderr}".strip())
     try:
         traducoes = json.loads(resultado.stdout)["structured_output"]["traducoes"]
     except (json.JSONDecodeError, KeyError, TypeError) as erro:
@@ -51,7 +102,18 @@ def _pedir(prompt, quantas, executar):
     return traducoes
 
 
-def traduzir(linhas, artista, musica, executar=subprocess.run):
+def _com_claude(linhas, unicas, artista, musica, executar):
+    prompt = _montar_prompt(linhas, unicas, artista, musica)
+    ultimo_erro = None
+    for _ in range(TENTATIVAS):
+        try:
+            return _pedir_claude(prompt, len(unicas), executar)
+        except ErroTraducao as erro:
+            ultimo_erro = erro
+    raise ultimo_erro
+
+
+def traduzir(linhas, artista, musica, executar=subprocess.run, consultar=consultar_google, ambiente=os.environ):
     """Uma tradução por linha. Refrão repetido recebe a mesma tradução, e vocalização fica vazia."""
     unicas = {}
     for linha in linhas:
@@ -60,14 +122,14 @@ def traduzir(linhas, artista, musica, executar=subprocess.run):
     if not unicas:
         return [""] * len(linhas)
 
-    prompt = _montar_prompt(linhas, list(unicas.values()), artista, musica)
-    ultimo_erro = None
-    for _ in range(TENTATIVAS):
+    traducoes = None
+    if any(ambiente.get(variavel) for variavel in VARIAVEIS_CLAUDE):
         try:
-            por_chave = dict(zip(unicas, _pedir(prompt, len(unicas), executar)))
-            return ["" if eh_vocalizacao(l) else por_chave[chave_repeticao(l)] for l in linhas]
-        except ErroLogin:
-            raise
+            traducoes = _com_claude(linhas, list(unicas.values()), artista, musica, executar)
         except ErroTraducao as erro:
-            ultimo_erro = erro
-    raise ultimo_erro
+            log.warning("o Claude não traduziu (%s); usando o Google Tradutor", str(erro)[:200])
+    if traducoes is None:
+        traducoes = _com_google(list(unicas.values()), consultar)
+
+    por_chave = dict(zip(unicas, traducoes))
+    return ["" if eh_vocalizacao(l) else por_chave[chave_repeticao(l)] for l in linhas]
