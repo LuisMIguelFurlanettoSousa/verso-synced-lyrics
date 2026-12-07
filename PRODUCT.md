@@ -40,7 +40,7 @@ Estudo individual e repetido no computador, com a mesma música em sequência. A
 - Em aberto: nome definitivo (Verso é provisório), hospedagem e conta de usuário no site futuro.
 - Tradução sem configuração, pelo serviço gratuito do Google Tradutor. Com um token do Claude, ela segue o sentido da música inteira.
 - Em aberto: o serviço gratuito do Google não é oficial. Um site público precisa de uma API de tradução contratada.
-- Em aberto: as paletas de temas vêm do Monkeytype, que é GPL-3.0. Antes de publicar um site, decidir como atender à licença.
+- As paletas de temas vêm do Monkeytype, que é GPL-3.0. Por isso o Verso inteiro é distribuído sob a GPL-3.0 desde que o repositório ficou público, em 2026-12-07.
 
 ## Brand Commitments
 
