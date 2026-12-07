@@ -1,4 +1,4 @@
-from verso.letra import candidatos_de, letra_colada
+from verso.letra import candidatos_de, letra_colada, letra_mais_proxima
 
 
 def test_candidatos_somem_duplicatas_e_versoes_alteradas():
@@ -98,3 +98,68 @@ def test_sufixo_de_versao_no_titulo_continua_sendo_candidato():
 
     # Validação
     assert [c["musica"] for c in candidatos] == ["Yesterday"]
+
+
+def _letra_com(id_, duracao, linhas):
+    sincronizada = "\n".join(f"[00:{i:02d}.00]{texto}" for i, texto in enumerate(linhas, start=1))
+    return {"id": id_, "duration": duracao, "syncedLyrics": sincronizada}
+
+
+def test_letra_mais_proxima_prefere_a_mais_completa_no_empate():
+    # Cenário: coletâneas repetem a gravação com a mesma duração, e algumas cortam o verso do convidado
+    incompleta = _letra_com(1, 228, ["La la la", "Do do do"])
+    completa = _letra_com(2, 228, ["La la la", "Do do do", "Verso do convidado", "Refrão final"])
+
+    # Ação
+    letra, diferenca = letra_mais_proxima([incompleta, completa], 228)
+
+    # Validação
+    assert (letra["id"], diferenca) == (2, 0)
+
+
+def test_letra_mais_proxima_nao_troca_duracao_por_completude():
+    # Cenário
+    mais_proxima = _letra_com(1, 228, ["La la la", "Do do do"])
+    mais_longa = _letra_com(2, 230, ["La la la", "Do do do", "Verso do convidado", "Refrão final"])
+
+    # Ação
+    letra, diferenca = letra_mais_proxima([mais_longa, mais_proxima], 228)
+
+    # Validação
+    assert (letra["id"], diferenca) == (1, 0)
+
+
+def test_letra_mais_proxima_nao_premia_a_mesma_letra_quebrada_em_mais_linhas():
+    # Cenário: o mesmo texto, só que partido em duas linhas na segunda cópia
+    inteira = _letra_com(1, 228, ["We walked along the river until the morning came"])
+    partida = _letra_com(2, 228, ["We walked along the river", "until the morning came"])
+
+    # Ação
+    letra, _ = letra_mais_proxima([inteira, partida], 228)
+
+    # Validação
+    assert letra["id"] == 1
+
+
+def test_letra_mais_proxima_nao_conta_vocalizacao_como_letra_a_mais():
+    # Cenário
+    sem_vocalizacao = _letra_com(1, 228, ["We walked along the river"])
+    com_vocalizacao = _letra_com(2, 228, ["Oh oh oh", "We walked along the river", "La la la"])
+
+    # Ação
+    letra, _ = letra_mais_proxima([sem_vocalizacao, com_vocalizacao], 228)
+
+    # Validação
+    assert letra["id"] == 1
+
+
+def test_letra_mais_proxima_desempata_diferencas_iguais_de_duracoes_diferentes():
+    # Cenário: o áudio fica exatamente entre as duas durações
+    incompleta = _letra_com(1, 227, ["We walked along the river"])
+    completa = _letra_com(2, 228, ["We walked along the river", "until the morning came"])
+
+    # Ação
+    letra, diferenca = letra_mais_proxima([incompleta, completa], 227.5)
+
+    # Validação
+    assert (letra["id"], diferenca) == (2, 0.5)

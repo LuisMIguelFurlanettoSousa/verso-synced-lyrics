@@ -119,8 +119,14 @@ def preferir_artista_exato(letras, artista):
     return exatos or letras
 
 
+def palavras_cantadas(registro):
+    """Mede o quanto a letra está completa sem depender de como as linhas foram quebradas."""
+    return sum(not VOCALIZACAO.match(p) for linha in linhas_da_letra(registro) for p in re.findall(r"\w+", linha.lower()))
+
+
 def letra_mais_proxima(letras, duracao):
-    letra = min(letras, key=lambda l: abs(l["duration"] - duracao))
+    """No empate de duração fica a mais completa: coletâneas costumam cortar o verso do convidado."""
+    letra = min(letras, key=lambda l: (abs(l["duration"] - duracao), -palavras_cantadas(l)))
     return letra, abs(letra["duration"] - duracao)
 
 
